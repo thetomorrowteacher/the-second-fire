@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Second Fire (Keynote)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400..700;1,400..700&family=DM+Sans:wght@300..700&display=swap">
+<style>
+:root{
+  /* One visual world: a dark room lit by fire. Fire tones lead; the cool signal blue appears only after the reveal. */
+  --ash:#0E0B09;      /* room */
+  --char:#1B1512;     /* raised surfaces */
+  --bone:#F3EADF;     /* primary text */
+  --smoke:#B9AA9B;    /* secondary text */
+  --ember:#F07A2E;    /* fire accent */
+  --gold:#F6B94B;     /* flame highlight */
+  --signal:#6CBDFF;   /* AI accent, revealed late */
+  --display:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --body:'DM Sans', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ash);color:var(--bone);font-family:var(--body);overflow:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(14,11,9,0) 40%,rgba(8,6,5,.75) 100%)}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1));z-index:2}
+#blackout{position:fixed;inset:0;background:#070504;z-index:20;opacity:0;pointer-events:none;transition:opacity .6s}
+#blackout.on{opacity:1}
+
+.slide{position:absolute;inset:0;padding:110px 128px 120px;opacity:0;visibility:hidden;display:flex;flex-direction:column;justify-content:center;--in:inPull;--out:outThrough}
+.slide.active{opacity:1;visibility:visible;animation:var(--in) 1.3s cubic-bezier(.16,.84,.3,1) both,drift 30s 1.3s linear forwards}
+.slide.leaving{visibility:visible;pointer-events:none;animation:var(--out) .85s cubic-bezier(.55,0,.8,.35) both}
+.slide[data-trans="zoom"]{--in:inZoom;--out:outBack}
+.slide[data-trans="pull"]{--in:inPull;--out:outThrough}
+.slide[data-trans="slide"]{--in:inSlide;--out:outSlide}
+.slide[data-trans="rise"]{--in:inRise;--out:outRise}
+.slide[data-trans="iris"]{--in:inIris;--out:outBack}
+.slide[data-trans="ignite"]{--in:inIgnite;--out:outThrough}
+.slide[data-trans="reveal"]{--in:inDark;--out:outBack}
+@keyframes inZoom{from{opacity:0;transform:scale(1.22);filter:blur(16px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inPull{from{opacity:0;transform:scale(.7);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inSlide{from{opacity:0;transform:translateX(180px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inRise{from{opacity:0;transform:translateY(120px) scale(.97);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes inIris{from{opacity:0;clip-path:circle(0% at 50% 55%);transform:scale(1.08)}30%{opacity:1}to{opacity:1;clip-path:circle(140% at 50% 55%);transform:none}}
+@keyframes inIgnite{from{opacity:0;transform:scale(1.45);filter:brightness(3) blur(22px)}55%{opacity:1;filter:brightness(1.5) blur(0)}to{opacity:1;transform:none;filter:none}}
+@keyframes inDark{from{opacity:0;transform:scale(1.06);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes outThrough{to{opacity:0;transform:scale(1.9);filter:blur(18px)}}
+@keyframes outBack{to{opacity:0;transform:scale(.86);filter:blur(12px)}}
+@keyframes outSlide{to{opacity:0;transform:translateX(-200px) scale(.96);filter:blur(10px)}}
+@keyframes outRise{to{opacity:0;transform:translateY(-110px);filter:blur(10px)}}
+@keyframes drift{from{transform:none}to{transform:scale(1.035)}}
+
+/* word and letter builds */
+.w,.ch{display:inline-block}
+.slide.active .w{animation:wordIn .95s cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.35s + var(--i) * 60ms)}
+.slide.active .ch{animation:charIn 1.1s cubic-bezier(.2,.7,.1,1) both;animation-delay:calc(.3s + var(--i) * 55ms)}
+@keyframes wordIn{from{opacity:0;transform:translateY(.5em) scale(.94);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes charIn{from{opacity:0;transform:translateY(.25em) scale(1.8);filter:blur(14px);text-shadow:0 0 50px rgba(246,185,75,.95)}60%{text-shadow:0 0 40px rgba(240,122,46,.7)}to{opacity:1;transform:none;filter:none;text-shadow:0 0 26px rgba(240,122,46,.28)}}
+
+#flash{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0}
+#flash.go{animation:flash 1.6s ease-out both}
+@keyframes flash{from{opacity:var(--fo,.9)}to{opacity:0}}
+#stage.shake{animation:shake .9s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{0%{translate:0 0}10%{translate:-14px 8px}20%{translate:12px -10px}30%{translate:-10px 6px}45%{translate:8px -4px}60%{translate:-5px 3px}80%{translate:2px -1px}to{translate:0 0}}
+.notes{display:none}
+
+/* type */
+.eyebrow{font:600 18px/1 var(--body);letter-spacing:.28em;text-transform:uppercase;color:var(--ember);margin:0 0 28px}
+.title{font:500 168px/0.92 var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font:500 88px/1.02 var(--display);margin:0 0 36px;text-wrap:balance;max-width:1250px}
+h2{font:500 64px/1.08 var(--display);margin:0 0 28px;text-wrap:balance}
+h3{font:600 30px/1.2 var(--body);margin:0 0 12px}
+p{margin:0}
+.lede{font:300 36px/1.4 var(--body);color:var(--smoke);max-width:1150px}
+.big{font:italic 500 80px/1.12 var(--display);max-width:1300px;text-wrap:balance}
+.line{font:400 40px/1.35 var(--display);color:var(--bone);max-width:1250px;margin-bottom:22px}
+.line.dim{color:var(--smoke)}
+.small{font:400 24px/1.45 var(--body);color:var(--smoke)}
+.ember{color:var(--gold)}
+.signal{color:var(--signal)}
+em{font-style:italic}
+
+/* steps */
+.s{opacity:0;transform:translateY(22px);filter:blur(6px);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform .9s cubic-bezier(.2,.7,.1,1),filter .9s cubic-bezier(.2,.7,.1,1)}
+.card.s,.way.s,.tool.s,.village.s,.col.s{transform:scale(.78) translateY(50px);filter:blur(12px)}
+.line.s{transform:translateX(-50px);filter:blur(8px)}
+.a.s,.srow.s{transform:translateX(70px);filter:blur(6px)}
+.reveal-ai.s{transform:scale(2.4);filter:blur(28px);transition-duration:1.5s}
+.s.on{opacity:1;transform:none;filter:none}
+
+/* act cards */
+.act{align-items:center;text-align:center}
+.act .num{font:600 20px/1 var(--body);letter-spacing:.5em;text-transform:uppercase;color:var(--ember);margin-bottom:30px}
+.act .name{font:italic 500 150px/1 var(--display);margin:0}
+.act .sub{font:300 30px/1.4 var(--body);color:var(--smoke);margin-top:28px}
+.act .name,.title{text-shadow:0 0 26px rgba(240,122,46,.28)}
+
+/* cards */
+.cards{display:grid;gap:36px;margin-top:20px}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr);gap:22px}
+.card{border-top:2px solid var(--ember);padding:26px 0 0}
+.card p{font:400 27px/1.45 var(--body);color:var(--smoke)}
+.card .tag{font:600 18px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+.tool{background:rgba(27,21,18,.72);border:1px solid rgba(243,234,223,.08);border-top:2px solid var(--ember);padding:22px 22px 24px}
+.tool h3{font:600 26px/1.2 var(--body);margin-bottom:12px}
+.tool p{font:400 21px/1.4 var(--body);color:var(--smoke);margin-bottom:10px}
+.tool p.ai{color:var(--signal);margin:0}
+.tool.sum{border-top-color:var(--signal);display:flex;align-items:center}
+.tool.sum p{font:italic 500 32px/1.25 var(--display);color:var(--bone);margin:0}
+
+/* two columns */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:10px}
+.split .col p{font:400 44px/1.5 var(--display)}
+.split .col.warm p{color:var(--gold)}
+.split .col.harm p{color:#E0624A}
+.split .lbl{font:600 18px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--smoke);margin-bottom:22px}
+
+/* villages */
+.village{border-left:2px solid rgba(243,234,223,.18);padding:6px 0 6px 30px}
+.village .n{font:500 96px/1 var(--display);color:var(--ember);margin-bottom:14px}
+.village h3{font:600 32px/1.2 var(--body)}
+.village p{font:italic 400 32px/1.35 var(--display);color:var(--smoke)}
+
+/* trait rows */
+.rows{display:flex;flex-direction:column;margin-top:6px}
+.row{display:grid;grid-template-columns:70px 380px 1fr 1fr;gap:28px;align-items:baseline;padding:13px 0;border-top:1px solid rgba(243,234,223,.12)}
+.row:last-child{border-bottom:1px solid rgba(243,234,223,.12)}
+.row .k{font:500 30px/1 var(--display);color:var(--ember)}
+.row .t{font:600 24px/1.3 var(--body)}
+.row .f{font:400 23px/1.35 var(--body);color:var(--gold);transition:color .8s,opacity .8s}
+.row .a{font:400 23px/1.35 var(--body);color:var(--signal)}
+.rows.two .row{grid-template-columns:70px 420px 1fr}
+.row.done .f{opacity:.45;color:var(--smoke)}
+.rowhead{display:grid;grid-template-columns:70px 380px 1fr 1fr;gap:28px;font:600 16px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--smoke);padding-bottom:12px}
+
+/* three ways */
+.way{padding:30px 30px 34px;background:rgba(27,21,18,.7);border:1px solid rgba(243,234,223,.08)}
+.way .tag{font:600 18px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;margin-bottom:18px}
+.way h3{font:italic 500 40px/1.15 var(--display);margin-bottom:16px}
+.way p{font:400 25px/1.45 var(--body);color:var(--smoke)}
+.way.a{border-top:3px solid var(--gold)} .way.a .tag{color:var(--gold)}
+.way.g{border-top:3px solid var(--signal)} .way.g .tag{color:var(--signal)}
+.way.b{border-top:3px solid #E0624A} .way.b .tag{color:#E0624A}
+
+/* assessment shift */
+.shift{display:flex;flex-direction:column;margin-top:6px}
+.srow{display:grid;grid-template-columns:520px 70px 1fr;align-items:baseline;padding:16px 0;border-top:1px solid rgba(243,234,223,.12)}
+.srow:last-child{border-bottom:1px solid rgba(243,234,223,.12)}
+.srow .from{font:400 30px/1.3 var(--body);color:var(--smoke);text-decoration:line-through;text-decoration-color:rgba(240,122,46,.6)}
+.srow .arr{font:400 34px/1 var(--body);color:var(--ember)}
+.srow .to{font:italic 500 40px/1.2 var(--display);color:var(--bone)}
+
+/* live layer */
+.live-only{display:none!important}
+body.live .live-only{display:block!important}
+body.live .joinbox.live-only,body.live .cloud.live-only,body.live .bars.live-only,body.live .topcards.live-only{display:flex!important}
+body.live .wall.live-only,body.live .cave.live-only{display:grid!important}
+body.live .offline-only{display:none!important}
+.lobby{display:grid;grid-template-columns:420px 1fr;gap:80px;align-items:center;margin-top:10px}
+.joinbox{flex-direction:column;align-items:flex-start;gap:20px}
+.qr{background:#F3EADF;padding:16px;width:292px;height:292px}
+.qr img,.qr canvas{display:block;width:260px!important;height:260px!important}
+.joinurl{font:500 24px/1.3 var(--body);color:var(--smoke)}
+.code{font:600 22px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--smoke)}
+.code b{display:block;font:600 96px/1 var(--body);letter-spacing:.14em;color:var(--gold);margin-top:10px}
+.cloud{flex-wrap:wrap;gap:10px 22px;align-items:baseline;margin-top:26px;min-height:200px;max-width:900px}
+.cloud span{font-family:var(--display);font-style:italic;color:var(--bone);animation:wordIn .8s cubic-bezier(.2,.7,.1,1) both}
+.pcount-line{margin-top:18px}
+.bars{flex-direction:column;gap:14px;margin-top:26px;max-width:1300px}
+.bar{display:grid;grid-template-columns:330px 1fr 120px;gap:22px;align-items:center}
+.bar .lab{font:600 26px/1.2 var(--body)}
+.bar .trk{height:26px;background:rgba(243,234,223,.08);position:relative;overflow:hidden}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--ember),var(--gold));transition:width .9s cubic-bezier(.2,.7,.1,1)}
+.bar .val{font:600 28px/1 var(--body);color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
+.bars.blue .fill{background:linear-gradient(90deg,#3E86C9,var(--signal))}
+.bars.blue .val{color:var(--signal)}
+.bars.compact .bar{grid-template-columns:300px 1fr 110px}
+.bars.compact .lab{font-size:24px}
+.bars.compact .trk{height:20px}
+.wall{display:grid!important;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:22px}
+.note{background:#F3E0B8;color:#2A1C10;padding:18px 20px;font:500 22px/1.35 var(--body);transform:rotate(var(--r,0deg));box-shadow:0 10px 30px rgba(0,0,0,.4);animation:noteIn .7s cubic-bezier(.2,.7,.1,1.3) both}
+@keyframes noteIn{from{opacity:0;transform:translateY(40px) rotate(0) scale(.6)}to{opacity:1;transform:rotate(var(--r,0deg))}}
+.livestat{font:500 26px/1.3 var(--body);color:var(--smoke);margin-top:18px}
+.livestat b{color:var(--gold);font-weight:600}
+.topcards{flex-direction:column;gap:12px;margin-top:20px;max-width:1300px}
+.topcards div{display:flex;gap:20px;align-items:baseline;border-top:1px solid rgba(243,234,223,.12);padding-top:12px;font:400 28px/1.35 var(--body)}
+.topcards b{font:500 34px/1 var(--display);color:var(--gold);min-width:70px}
+.ticker{margin-top:30px;min-height:90px;font:italic 500 44px/1.25 var(--display);color:var(--gold);max-width:1250px;text-align:center}
+.ticker span{animation:wordIn .9s both}
+#livechip{position:absolute;right:128px;top:48px;z-index:3;display:none;align-items:center;gap:14px;font:500 15px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--smoke);pointer-events:none}
+body.live #livechip{display:flex}
+#livechip b{color:var(--gold);letter-spacing:.2em;font-size:20px}
+#livechip i{display:block;width:8px;height:8px;border-radius:50%;background:#5BD08A;box-shadow:0 0 10px #5BD08A}
+
+/* activity QR panel */
+.qrpanel{position:absolute;right:128px;top:50%;width:236px;margin-top:-190px;display:none;flex-direction:column;align-items:center;gap:12px;z-index:3;text-align:center;pointer-events:none}
+body.live .qrpanel.show{display:flex}
+.qrpanel.pop{animation:qrPop .9s cubic-bezier(.2,.7,.1,1.3) both}
+@keyframes qrPop{from{opacity:0;transform:scale(.6) rotate(-4deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.qrpanel .cta{font:600 18px/1.25 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.qrpanel .qbox{background:#F3EADF;padding:14px;box-shadow:0 0 50px rgba(240,122,46,.25)}
+.qrpanel .qbox img,.qrpanel .qbox canvas{display:block;width:196px!important;height:196px!important}
+.qrpanel .qurl{font:500 16px/1.3 var(--body);color:var(--smoke)}
+.qrpanel .qcode{font:600 40px/1 var(--body);letter-spacing:.2em;color:var(--bone)}
+/* start screen QR */
+#start .startgrid{display:flex;gap:56px;align-items:center;justify-content:center;text-align:left}
+#start .startqr{display:none;flex-direction:column;align-items:center;gap:10px;text-align:center}
+body.live #start .startqr{display:flex}
+#start .startqr .qbox{background:#F3EADF;padding:14px}
+#start .startqr .qbox img,#start .startqr .qbox canvas{display:block;width:220px!important;height:220px!important}
+#start .startqr .qcode{font:600 44px/1 var(--body);letter-spacing:.2em;color:var(--gold)}
+#start .startqr .qurl{font:500 15px/1.3 var(--body);color:var(--smoke)}
+
+/* story participation */
+#emberlayer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.ename{position:absolute;bottom:110px;font:italic 500 30px/1 var(--display);color:var(--gold);text-shadow:0 0 18px rgba(240,122,46,.9);animation:emberRise 5s cubic-bezier(.2,.6,.3,1) forwards;white-space:nowrap}
+@keyframes emberRise{0%{opacity:0;transform:translateY(40px) scale(.7)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-420px) scale(.9)}}
+.story{display:flex;flex-direction:column;gap:22px;margin-top:10px}
+.story p{font:400 46px/1.25 var(--display);color:var(--bone);max-width:1300px}
+.story b{color:var(--signal);font-family:var(--body);font-style:normal;font-weight:600;font-size:.86em}
+.hearths{display:grid!important;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.hearth{background:rgba(27,21,18,.75);border-top:2px solid var(--ember);padding:14px 16px;animation:noteIn .7s both}
+.hearth h3{font:600 20px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.hearth p{font:400 20px/1.35 var(--body);color:var(--bone)}
+.ftlt{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:22px}
+.ftlt div{border-top:2px solid var(--signal);padding-top:14px;font:400 24px/1.4 var(--body);color:var(--smoke)}
+.ftlt b{display:block;font:600 20px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:8px}
+
+.tool p.fam{font:italic 500 19px/1.3 var(--display);color:var(--gold);margin-top:10px}
+.credit{font:400 17px/1.45 var(--body);color:var(--smoke);opacity:.85;margin-top:22px;max-width:1300px}
+.movechip{position:absolute;left:128px;bottom:66px;display:flex;align-items:center;gap:12px;font:600 15px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);z-index:3}
+.movechip i{display:block;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.movechip span{color:var(--smoke);letter-spacing:.1em;text-transform:none;font:italic 500 19px/1 var(--display)}
+
+.strandline{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:30px;font:600 18px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.strandline span{font:italic 500 28px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--smoke)}
+.tool p.slabel{font:600 14px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.rmchip{position:absolute;left:128px;bottom:66px;display:flex;align-items:baseline;gap:14px;z-index:3;pointer-events:none;white-space:nowrap}
+.rmchip .st{font:600 14px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--smoke)}
+.rmchip .mv{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.rmchip .mv i{display:block;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.rmchip .d{font:italic 500 19px/1 var(--display);color:var(--smoke)}
+
+/* continuum */
+.cont{position:relative;margin-top:60px;height:190px;max-width:1340px}
+.cont .rail{position:absolute;left:0;right:0;top:80px;height:4px;background:linear-gradient(90deg,#8E2A1C,var(--gold) 50%,#3E86C9)}
+.cont .lab{position:absolute;top:118px;font:600 20px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--smoke);width:300px}
+.cont .lab.l{left:0}.cont .lab.m{left:50%;margin-left:-150px;text-align:center;color:var(--gold)}.cont .lab.r{right:0;text-align:right}
+.cont .dots{position:absolute;left:0;right:0;top:0;height:80px}
+.cont .dot{position:absolute;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px rgba(246,185,75,.8);transition:left .9s cubic-bezier(.2,.7,.1,1)}
+.cont .dot.ghost{background:transparent;border:2px solid rgba(185,170,155,.55);box-shadow:none}
+.cont .avg{position:absolute;top:-30px;margin-left:-2px;width:4px;height:120px;background:var(--bone);transition:left .9s}
+.cont .avg.ghost{background:rgba(185,170,155,.5)}
+.cont .avg span{position:absolute;top:-30px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 16px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--bone)}
+.cont .avg.ghost span{color:var(--smoke);top:128px}
+/* quiz */
+.qopts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:26px}
+.qopt{position:relative;background:rgba(27,21,18,.8);border:1px solid rgba(243,234,223,.12);border-top:3px solid var(--smoke);padding:24px 24px 26px;transition:opacity .6s,border-color .6s,transform .6s}
+.qopt .k{font:600 18px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--smoke);margin-bottom:12px}
+.qopt h3{font:italic 500 38px/1.15 var(--display);margin:0}
+.qopt .n{font:600 26px/1 var(--body);color:var(--gold);margin-top:16px;opacity:0;transition:opacity .6s}
+.qopt:nth-child(1){border-top-color:var(--gold)}.qopt:nth-child(2){border-top-color:var(--signal)}.qopt:nth-child(3){border-top-color:#E0624A}
+.qopts.rev .qopt{opacity:.35}.qopts.rev .qopt.right{opacity:1;transform:scale(1.04);border-color:var(--gold);box-shadow:0 0 50px rgba(246,185,75,.3)}
+.qopts.rev .qopt .n{opacity:1}
+.qwhy{font:italic 500 40px/1.3 var(--display);color:var(--gold);margin-top:30px;max-width:1300px}
+.moment .timer.small{font-size:72px;margin-top:20px}
+/* cave wall */
+.cave{display:grid!important;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:22px}
+.cave img{width:100%;aspect-ratio:1;object-fit:cover;filter:sepia(.35) contrast(1.05);box-shadow:0 12px 30px rgba(0,0,0,.6);animation:noteIn .8s both;border:1px solid rgba(243,234,223,.1)}
+/* board */
+.heat{margin-top:24px;height:30px;background:rgba(243,234,223,.08);position:relative;overflow:hidden;max-width:1340px}
+.heat i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8E2A1C,var(--ember),var(--gold));box-shadow:0 0 30px rgba(240,122,46,.6);transition:width 1.6s cubic-bezier(.2,.7,.1,1)}
+.boardcols{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:34px;max-width:1340px}
+.boardcols h3{font:600 18px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--smoke);margin-bottom:12px}
+.ranks{display:flex!important;flex-direction:column;gap:2px}
+.ranks div{display:grid;grid-template-columns:50px 1fr auto;align-items:baseline;padding:10px 0;border-top:1px solid rgba(243,234,223,.12);font:500 28px/1.2 var(--body);animation:noteIn .6s both}
+.ranks b{font:500 32px/1 var(--display);color:var(--ember)}
+.ranks span.x{font:600 24px/1 var(--body);color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:1fr 1fr;column-gap:80px;margin-top:8px}
+.gloss div{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-top:1px solid rgba(243,234,223,.12);font:400 27px/1.3 var(--body)}
+.gloss .fire{font:italic 500 32px/1.2 var(--display);color:var(--gold);text-align:right}
+.gloss .term{color:var(--signal)}
+
+/* room moment */
+.moment .badge{display:inline-block;align-self:flex-start;font:600 18px/1 var(--body);letter-spacing:.26em;text-transform:uppercase;color:var(--ash);background:var(--gold);padding:12px 18px;margin-bottom:34px}
+.timer{font:500 120px/1 var(--display);color:var(--gold);margin-top:30px;font-variant-numeric:tabular-nums}
+.timer.go{animation:pulse 2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:1}to{opacity:.55}}
+
+/* quote */
+.quote{border-left:3px solid var(--ember);padding-left:40px}
+.quote .q{font:italic 500 66px/1.15 var(--display);max-width:1250px}
+.quote .src{font:400 24px/1.4 var(--body);color:var(--smoke);margin-top:26px}
+
+/* reveal */
+.reveal-big{font:italic 500 120px/1.05 var(--display);text-align:center}
+.reveal-ai{font:600 64px/1.1 var(--body);letter-spacing:.06em;text-align:center;color:var(--signal);margin-top:40px;text-shadow:0 0 40px rgba(108,189,255,.45)}
+
+/* chrome */
+.crest{position:absolute;left:128px;top:30px;display:flex;align-items:center;gap:16px;font:600 15px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--smoke);z-index:3;pointer-events:none}
+.crest img{width:52px;height:52px;display:block}
+.crest span{opacity:.8}
+/* Tomorrow Teacher | Production wordmark (same SVG as the RM proposal): muted, ~80% opacity, bottom-right, scaled by width */
+.tt-production{position:absolute;right:128px;bottom:34px;width:250px;color:var(--smoke);opacity:.8;z-index:3;pointer-events:none;line-height:0}
+.tt-production svg{width:100%;height:auto;display:block}
+.prog{position:absolute;left:128px;bottom:48px;display:flex;gap:6px;z-index:3;pointer-events:none}
+.prog b{display:block;width:14px;height:3px;background:rgba(243,234,223,.16);transition:background .6s}
+.prog b.on{background:var(--ember)}
+
+#controls{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:10;display:flex;gap:8px;align-items:center;background:rgba(20,16,13,.85);border:1px solid rgba(243,234,223,.12);padding:8px 10px;opacity:0;transition:opacity .4s;font:500 14px/1 var(--body)}
+#controls.show{opacity:1}
+#controls button{background:transparent;color:var(--bone);border:1px solid rgba(243,234,223,.18);padding:8px 12px;font:500 14px/1 var(--body);cursor:pointer}
+#controls button:hover{border-color:var(--ember)}
+#controls .count{color:var(--smoke);padding:0 8px;font-variant-numeric:tabular-nums}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+#notes{position:fixed;right:20px;top:20px;width:min(460px,90vw);max-height:70vh;overflow:auto;z-index:11;background:rgba(20,16,13,.95);border:1px solid rgba(243,234,223,.16);padding:22px 24px;display:none;font:400 17px/1.55 var(--body);color:var(--bone)}
+#notes.on{display:block}
+#notes .h{font:600 13px/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--ember);margin-bottom:12px}
+
+#start{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(10,8,6,.95);transition:opacity 1.2s}
+#start .screst{width:96px;height:96px;display:block;margin:0 auto 18px}
+#start .jl{font:600 14px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--ember)}
+#start.gone{opacity:0;pointer-events:none}
+#start .box{text-align:center;max-width:1000px;padding:24px}
+#start .ver{font:600 14px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--ember);margin-bottom:18px}
+#start h1{font:italic 500 64px/1 var(--display);margin:0 0 18px;max-width:none}
+#start p{font:400 18px/1.55 var(--body);color:var(--smoke);margin-bottom:28px}
+#start .go{font:600 18px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;background:var(--ember);color:#1A0E06;border:0;padding:18px 30px;cursor:pointer}
+#start .quiet{display:block;margin:18px auto 0;background:none;border:0;color:var(--smoke);font:400 15px/1 var(--body);text-decoration:underline;cursor:pointer}
+#start .keys{font-size:14px;margin-top:26px;margin-bottom:0}
+
+@media (prefers-reduced-motion: reduce){
+  .slide.active,.slide.leaving,.slide.active .w,.slide.active .ch,.timer.go,#stage.shake,#flash.go{animation:none}
+  .s{transition:opacity .3s linear;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="vignette"></div>
+
+<main id="stage" aria-live="polite">
+  <div class="crest"><img src="asb-crest.png" alt="American School of Bangkok Green Valley crest"><span>American School of Bangkok · Green Valley</span></div>
+  <div id="livechip"><i></i><span data-out="url"></span><b data-out="code"></b><span><span data-out="count">0</span> here</span></div>
+
+  <!-- 1 COVER -->
+  <section class="slide" data-scene="embers">
+    <p class="eyebrow">Professional learning · Keynote · 20–30 min</p>
+    <h1 class="title">The Second<br>Fire</h1>
+    <p class="lede" style="margin-top:40px">The gift, the danger, and the keepers of the flame.</p>
+    <aside class="notes">Lights low. Let the fire sound play for 10 seconds before you speak. Say nothing about technology. Say nothing about AI. Open with: “Tonight I want to tell you about the most dangerous gift humanity ever received.”</aside>
+  </section>
+
+  <!-- LOBBY / INCLUSION -->
+  <section class="slide" data-scene="embers" data-live="inclusion">
+    <p class="eyebrow">Gather around the fire</p>
+    <div class="lobby">
+      <div class="joinbox live-only">
+        <div class="qr" data-out="qr"></div>
+        <p class="joinurl" data-out="url"></p>
+        <p class="code">Room code <b data-out="code">····</b></p>
+      </div>
+      <div>
+        <h2>In one word: how do you feel when something new arrives that you didn't ask for?</h2>
+        <div class="cloud live-only" data-out="cloud"></div>
+        <p class="livestat live-only pcount-line"><b data-out="count">0</b> people around the fire</p>
+        <p class="lede offline-only">Turn to someone near you and share your word.</p>
+      </div>
+    </div>
+    <aside class="notes">Adaptive Schools: Inclusion. Everyone's voice in the room within the first two minutes. Leave this up while people join. Read a few words from the cloud aloud. Don't comment on them yet.</aside>
+  </section>
+
+  <!-- ESSENTIAL QUESTION (OPENING) -->
+  <section class="slide" data-scene="embers">
+    <p class="eyebrow">Our essential question</p>
+    <p class="big">What does it take to keep a powerful gift?</p>
+    <p class="lede s" style="margin-top:40px">Today is a story. You'll live inside it, make choices in it, and by the end you'll see why it matters to every classroom.</p>
+    <aside class="notes">Name the essential question now, in the language of the story. Don't say what the gift is. The full overview and objectives come right after the reveal, so the surprise stays intact.</aside>
+  </section>
+
+  <!-- CONTINUUM: BEFORE -->
+  <section class="slide moment" data-scene="embers" data-live="stance1">
+    <span class="badge">Where do you stand?</span>
+    <h2>How should AI live in your classroom today?</h2>
+    <div class="cont" data-out="cont1"><div class="rail"></div><div class="dots"></div><p class="lab l">Keep it out</p><p class="lab m">Keep it, with care</p><p class="lab r">Let it run free</p></div>
+    <p class="livestat live-only"><b data-out="s1count">0</b> people have placed themselves</p>
+    <p class="lede offline-only">Stand on an imaginary line across the room: keep it out by the door, let it run free by the windows.</p>
+    <aside class="notes">Adaptive Schools: a continuum. People place themselves honestly, with no right answer. Don't comment on where the room sits. You'll ask again at the end and show the shift.</aside>
+  </section>
+
+  <!-- 2 CLOSE YOUR EYES -->
+  <section class="slide" data-scene="dark">
+    <p class="eyebrow">Before we begin</p>
+    <h1>Close your eyes.</h1>
+    <p class="line dim s">It is dark. It is cold. Something moves at the edge of the forest.</p>
+    <p class="line dim s">Lightning strikes a tree, and the tree begins to burn.</p>
+    <p class="line s">Everyone runs. Except one person.</p>
+    <aside class="notes">Pause first. Presence and attention come before anything else; in familiar terms, this is the hook that settles the room. Speak slowly. Pause after each click. On the last line: “Imagine being the one who didn't run. What were you feeling: fear, or curiosity?” Then: “Open your eyes.” (About 1 minute.)</aside>
+  </section>
+
+  <!-- ACT I -->
+  <section class="slide act" data-scene="embers" data-enter="whoosh" data-live="ember">
+    <p class="num">Act I</p>
+    <p class="name">The Spark</p>
+    <p class="sub">Where the gift came from</p>
+    <p class="strandline"><span>Forethought before the flame</span></p>
+    <p class="livestat live-only" style="margin-top:34px">Tap your phone to add your ember to the fire. <b data-out="embers">0</b> lit</p>
+    <aside class="notes">Prometheus is forethought: action with consequences in view. Every phone now shows a single button: light your ember. Each tap sends a named ember into the fire on screen, and the fire grows with every person. Say: “This fire is all of us. Remember that.” Wait until most embers are lit, then move on. No modern words yet.</aside>
+  </section>
+
+  <!-- PROMETHEUS -->
+  <section class="slide" data-scene="embers">
+    <p class="eyebrow">The Greeks told it this way</p>
+    <h1>Prometheus stole fire from the gods and carried it to us, hidden in a stalk of fennel.</h1>
+    <p class="line dim s">His name means <em class="ember">forethought</em>.</p>
+    <p class="line dim s">His brother Epimetheus, whose name means <em>afterthought</em>, welcomed Pandora and everything she carried.</p>
+    <p class="line s">Every great gift asks the same question: forethought, or afterthought?</p>
+    <aside class="notes">This is the hidden thesis of the whole session. Mindful innovation is choosing forethought over afterthought. Let the question hang. Don't answer it yet.</aside>
+  </section>
+
+  <!-- TRAIT 1 -->
+  <section data-x="micro" class="slide" data-scene="embers">
+    <p class="eyebrow">Trait 01 · A godlike gift</p>
+    <p class="big">“A gift so powerful, the gods never meant for us to have it.”</p>
+    <aside class="notes">First of seven traits. You'll show all seven again at the reveal, so name it clearly: a godlike gift.</aside>
+  </section>
+
+  <!-- ACT II -->
+  <section data-x="micro" class="slide act" data-scene="embers" data-enter="whoosh">
+    <p class="num">Act II</p>
+    <p class="name">The Gift</p>
+    <p class="sub">What fire made possible</p>
+    <p class="strandline"><span>Learning from those who came before</span></p>
+    <aside class="notes">We reach back into the past and learn through the people the gift first came to. Act II is wonder. Let the audience feel how much fire changed.</aside>
+  </section>
+
+  <!-- TRAIT 2 -->
+  <section data-x="micro" class="slide" data-scene="embers">
+    <p class="eyebrow">Trait 02 · Pushes past our limits</p>
+    <h1>It pushed past every limit we had.</h1>
+    <div class="cards c3">
+      <div class="card s"><p class="tag">The night</p><p>Light pushed back the dark. The day no longer ended when the sun went down.</p></div>
+      <div class="card s"><p class="tag">The map</p><p>Warmth carried us into cold lands where we could never have lived.</p></div>
+      <div class="card s"><p class="tag">The table</p><p>Cooking opened up food we could never eat raw.</p></div>
+    </div>
+    <aside class="notes">Click through the three cards. Ask: “What else did fire let us do that we couldn't do before?” Take one or two answers. (Long version: take three.)</aside>
+  </section>
+
+  <!-- TRAIT 3 -->
+  <section class="slide" data-scene="embers">
+    <p class="eyebrow">Trait 03 · Frees us for higher work</p>
+    <h1>For the first time, something did part of our work for us.</h1>
+    <p class="line dim s">Cooked food took less chewing, less digesting, less energy.</p>
+    <p class="line dim s">One leading theory says those saved hours and calories helped grow the human brain.</p>
+    <p class="line s">We did not use the time to rest. <span class="ember">We used it to think.</span></p>
+    <aside class="notes">This is the cooking hypothesis (Richard Wrangham). Call it a theory, not a fact. The clue for later: something did our work, and we used the freed time to think. That's AI as guide.</aside>
+  </section>
+
+  <!-- EXPRESSION -->
+  <section data-x="micro" class="slide" data-scene="embers">
+    <p class="eyebrow">The gift of expression</p>
+    <h1>Fire gave us our first voice.</h1>
+    <div class="cards c3">
+      <div class="card s"><p class="tag">Charcoal</p><p>Burnt wood became one of humanity's first drawing tools.</p></div>
+      <div class="card s"><p class="tag">Firelight</p><p>It let people paint deep inside caves like Lascaux, where daylight never reached.</p></div>
+      <div class="card s"><p class="tag">The circle</p><p>Stories, songs and teaching were passed down around the flame.</p></div>
+    </div>
+    <p class="line s" style="margin-top:44px">The fire never painted the walls. <span class="ember">The art was still theirs.</span></p>
+    <aside class="notes">Plant the expression theme. The last line is the key clue: the tool lit the way, the voice stayed human.</aside>
+  </section>
+
+  <!-- CAVE WALL -->
+  <section data-x="micro" class="slide moment" data-scene="embers" data-live="draw">
+    <span class="badge">The cave wall</span>
+    <h2>By firelight, add your mark to the wall: what does the fire make possible for you?</h2>
+    <div class="cave live-only" data-out="cave"></div>
+    <p class="livestat live-only"><b data-out="drawcount">0</b> marks on the wall</p>
+    <p class="lede offline-only">Sketch it on a sticky note and post it on the wall.</p>
+    <aside class="notes">A Nearpod-style draw. Phones become a cave wall with charcoal and ochre. Give 90 seconds. When the gallery fills, walk the wall aloud: “Look what the firelight let us make.” This is the expression theme in action.</aside>
+  </section>
+
+  <!-- ACT III -->
+  <section class="slide act" data-scene="storm" data-enter="whoosh">
+    <p class="num">Act III</p>
+    <p class="name">The Fear</p>
+    <p class="sub">The same gift, turned the other way</p>
+    <p class="strandline"><span>Reacting or responding</span></p>
+    <aside class="notes">Watch for the difference between reacting to the fire and responding to it. The sound gets louder here on purpose. Let it. Act III is danger.</aside>
+  </section>
+
+  <!-- TRAIT 4 -->
+  <section class="slide" data-scene="storm">
+    <p class="eyebrow">Trait 04 · Neutral power</p>
+    <h1>The same flame.</h1>
+    <div class="split">
+      <div class="col warm s"><p class="lbl">In one hand</p><p>Cooks the meal.</p><p>Warms the child.</p><p>Lights the story.</p></div>
+      <div class="col harm s"><p class="lbl">In another</p><p>Burns the village.</p><p>Scars the hand.</p><p>Swallows the forest.</p></div>
+    </div>
+    <p class="line s" style="margin-top:40px">Fire has no intentions. The hand that holds it does.</p>
+    <aside class="notes">Neutral power. The danger isn't in the flame, it's in how it's held.</aside>
+  </section>
+
+  <!-- VILLAGES -->
+  <section class="slide" data-scene="storm">
+    <p class="eyebrow">Three villages, one fire</p>
+    <h1>Every village had to decide.</h1>
+    <div class="cards c3">
+      <div class="village s"><p class="n">1</p><h3>Forbid it</h3><p>“Too dangerous. No one touches it.”</p></div>
+      <div class="village s"><p class="n">2</p><h3>Let it burn</h3><p>“It's a gift. Why worry?”</p></div>
+      <div class="village s"><p class="n">3</p><h3>Keep it</h3><p>“Build a hearth. Train keepers. Teach the young.”</p></div>
+    </div>
+    <p class="line s" style="margin-top:36px">The first two villages <em>reacted</em>. The third <span class="ember">responded</span>.</p>
+    <aside class="notes">This is the turning point. Village 1 is the age-old thinking we're here to change. Don't say so yet. Describe each village with feeling.</aside>
+  </section>
+
+  <!-- ROOM MOMENT: VOTE -->
+  <section class="slide moment" data-scene="storm" data-live="vote">
+    <span class="badge">Room moment</span>
+    <h1>Which village would you have lived in?</h1>
+    <p class="lede" data-v="long">Stand up and move to your village: <span class="ember">1</span> by the door, <span class="ember">2</span> in the middle, <span class="ember">3</span> by the windows. Tell a neighbour why you chose it.</p>
+    <p class="lede" data-v="short micro">Hold up one, two or three fingers. Look around the room.</p>
+    <div class="bars live-only" data-out="vote"></div>
+    <p class="timer" data-timer="20">0:20</p>
+    <aside class="notes">Click once to start the timer. Be honest about your own village. Most rooms split between 1 and 3. Notice out loud where people are, but don't judge. You'll come back to this after the reveal.</aside>
+  </section>
+
+  <!-- LONG: MIX FREEZE PAIR -->
+  <section class="slide moment" data-scene="storm" data-v="long" data-live="pairs">
+    <span class="badge">Mix · Freeze · Pair</span>
+    <h1>Find someone from a different village.</h1>
+    <p class="lede live-only" style="display:block">Check your phone: it shows your partner. Find them, then sit together.</p>
+    <p class="lede offline-only">Walk the room. When the music stops, freeze and pair with the nearest person from a different village.</p>
+    <p class="livestat live-only"><b data-out="paircount">0</b> pairs formed</p>
+    <aside class="notes">Adaptive Schools: Mix-Freeze-Pair, done by the app. It pairs people across villages so each pair holds two different views. Pairs stay together for the turn-and-talk before the reveal.</aside>
+  </section>
+
+  <!-- FIRE CODE -->
+  <section data-x="micro" class="slide" data-scene="storm">
+    <p class="eyebrow">The keepers' code</p>
+    <h1>The third village wrote rules everyone lived by.</h1>
+    <div class="cards c4" style="gap:30px">
+      <div class="card s"><p class="tag">Protect yourself</p><p>Don't get burned.</p></div>
+      <div class="card s"><p class="tag">Protect others</p><p>One careless spark can take the whole village.</p></div>
+      <div class="card s"><p class="tag">Be honest</p><p>Say when you used the flame, and how.</p></div>
+      <div class="card s"><p class="tag">Pass it down</p><p>Teach the young before they find it alone.</p></div>
+    </div>
+    <aside class="notes">This is citizenship and safety, still in fire language. After the reveal these four lines become digital citizenship: privacy and wellbeing, protecting others, academic honesty, AI literacy.</aside>
+  </section>
+
+  <!-- TRAIT 5 -->
+  <section data-x="micro" class="slide" data-scene="storm">
+    <p class="eyebrow">Trait 05 · Must be tended</p>
+    <h1>Left alone, a fire does one of two things.</h1>
+    <p class="line dim s">It dies out.</p>
+    <p class="line dim s">Or it burns out of control.</p>
+    <p class="line s">Either way, <span class="ember">it needs a keeper.</span></p>
+    <aside class="notes">Short and firm.</aside>
+  </section>
+
+  <!-- ACT IV -->
+  <section data-x="micro" class="slide act" data-scene="calm" data-enter="whoosh">
+    <p class="num">Act IV</p>
+    <p class="name">The Awakening</p>
+    <p class="sub">Something feels familiar</p>
+    <p class="strandline"><span>Nothing stays the same</span></p>
+    <aside class="notes">The world has changed and will not change back. The fire drops low. Slow your pace. The clues get sharper from here.</aside>
+  </section>
+
+  <!-- CLUES -->
+  <section class="slide" data-scene="calm">
+    <p class="eyebrow">And then it spread</p>
+    <p class="line s">It arrived faster than anyone was ready for.</p>
+    <p class="line s">Some elders forbade the children from touching it.</p>
+    <p class="line s">The children found it anyway.</p>
+    <p class="line s ember">They learned it from each other, in the dark, with no one to teach them.</p>
+    <aside class="notes">Pause after every line. Watch faces. Some people will start trading looks. Don't break the story.</aside>
+  </section>
+
+  <!-- TRAIT 6 -->
+  <section class="slide" data-scene="calm">
+    <p class="eyebrow">Trait 06 · Can't be undiscovered</p>
+    <h1>Once it's found, it can't be unfound.</h1>
+    <p class="line dim s">There is no going back. There is only how we hold it.</p>
+    <p class="line s" style="margin-top:30px">Does any of this sound familiar?</p>
+    <aside class="notes">Nothing stays the same, so the keeper adapts rather than resists. Ask the final question quietly, then wait for 5 seconds of silence.</aside>
+  </section>
+
+  <!-- LONG: TURN AND TALK -->
+  <section class="slide moment" data-scene="calm" data-v="long" data-live="pvf">
+    <span class="badge">Paired verbal fluency</span>
+    <h1>Where have you heard this story before?</h1>
+    <p class="lede">With your partner: <b class="ember">A</b> speaks for one minute while B only listens. Then switch. Don't say the answer out loud to the room yet.</p>
+    <p class="livestat live-only">Now speaking: <b data-out="speaker">Partner A</b></p>
+    <p class="timer" data-timer="120" data-half="1">2:00</p>
+    <aside class="notes">Adaptive Schools: Paired Verbal Fluency. Click to start the 2-minute timer; phones switch from A to B at the halfway mark. Walk the room. Listen for people who've guessed it. Don't confirm anything.</aside>
+  </section>
+
+  <!-- RECAP: SEVEN TRAITS OF FIRE -->
+  <section data-x="micro" class="slide" data-scene="calm">
+    <p class="eyebrow">Seven traits of fire</p>
+    <div class="rows two">
+      <div class="row"><span class="k">01</span><span class="t">A godlike gift</span><span class="f">Stolen from the gods</span></div>
+      <div class="row"><span class="k">02</span><span class="t">Pushes past our limits</span><span class="f">Longer days, colder lands, new food</span></div>
+      <div class="row"><span class="k">03</span><span class="t">Frees us for higher work</span><span class="f">Less chewing, more thinking</span></div>
+      <div class="row"><span class="k">04</span><span class="t">Neutral power</span><span class="f">Cooks the meal or burns the village</span></div>
+      <div class="row"><span class="k">05</span><span class="t">Must be tended</span><span class="f">Dies out or burns out of control</span></div>
+      <div class="row"><span class="k">06</span><span class="t">Can't be undiscovered</span><span class="f">No going back</span></div>
+      <div class="row"><span class="k">07</span><span class="t">Created a new role</span><span class="f">The firekeeper</span></div>
+    </div>
+    <aside class="notes">Read the seven quickly, as a summary. On trait 7, say: “Fire created a new role. Somebody had to keep it.”</aside>
+  </section>
+
+  <!-- THE REVEAL -->
+  <section class="slide" data-scene="hush" data-trans="reveal" data-enter="tension" data-live="hush">
+    <p class="reveal-big">I was never talking about fire.</p>
+    <p class="reveal-ai s" data-sfx="reveal" data-scene="reveal">I was talking about AI.</p>
+    <aside class="notes">The reveal asks the room to let go of a story they were sure of. Wait for silence. Say the first line. Wait three full seconds. Click. The sound and the light change on their own. Don't talk over it. Let the room react.</aside>
+  </section>
+
+  <!-- YOU WERE IN THE STORY -->
+  <section class="slide" data-scene="ai" data-live="story">
+    <p class="eyebrow signal">You were in the story</p>
+    <div class="story live-only">
+      <p><b data-out="embers">0</b> of you lit an ember. That fire was this room.</p>
+      <p>You arrived feeling <b data-out="topword">curious</b>.</p>
+      <p><b data-out="v1">0</b> of you would have forbidden the fire. <b data-out="v2">0</b> would have let it burn. <b data-out="v3">0</b> would have kept it.</p>
+      <p style="color:var(--gold)">Every one of those choices is being made about AI in schools right now.</p>
+    </div>
+    <div class="offline-only" style="display:block">
+      <p class="big">Every choice you made tonight is being made about AI in schools right now.</p>
+    </div>
+    <aside class="notes">This slide replays the room's own data. Read it slowly. The village split is the real conversation happening in staff rooms everywhere. Each phone shows that person their own word and village.</aside>
+  </section>
+
+  <!-- SESSION OVERVIEW (AFTER REVEAL) -->
+  <section class="slide" data-scene="ai">
+    <p class="eyebrow signal">Session overview</p>
+    <h2 style="margin-bottom:8px">Essential question</h2>
+    <p class="big" style="font-size:56px;margin-bottom:34px">How do we keep the gift of AI so it grows our students’ thinking instead of replacing it?</p>
+    <div class="cards c3" style="gap:30px">
+      <div class="tool s"><h3>Understand</h3><p>Explain how AI, like fire, is a neutral power that needs a keeper.</p><p class="ai">AI as assistant, guide or burn zone</p></div>
+      <div class="tool s"><h3>Rethink</h3><p>Shift assessment from catching cheating to seeing the thinking behind the work.</p><p class="ai">Judge the cook, not just the meal</p></div>
+      <div class="tool s"><h3>Act</h3><p>Design one lesson where AI guides students’ thinking, led with forethought.</p><p class="ai">Your controlled burn this week</p></div>
+    </div>
+    <p class="small s" style="margin-top:26px">The path: the seven traits · three ways to hold the flame · rethinking how students show learning · the keeper's toolkit · becoming a mindful innovator</p>
+    <aside class="notes">Now that the room knows the story was about AI, show where the session is going. Read the essential question slowly. Click through the three objectives. Keep it under a minute; the story has already done the hooking.</aside>
+  </section>
+
+  <!-- SEVEN TRAITS: FIRE TO AI -->
+  <section class="slide" data-scene="ai">
+    <p class="eyebrow signal">Same seven traits</p>
+    <div class="rowhead"><span></span><span>Trait</span><span>Fire</span><span class="signal">AI</span></div>
+    <div class="rows">
+      <div class="row"><span class="k">01</span><span class="t">A godlike gift</span><span class="f">Stolen from the gods</span><span class="a s" data-row>Called superhuman, almost magic</span></div>
+      <div class="row"><span class="k">02</span><span class="t">Pushes past our limits</span><span class="f">Longer days, colder lands, new food</span><span class="a s" data-row>What we can know, make and do</span></div>
+      <div class="row"><span class="k">03</span><span class="t">Frees us for higher work</span><span class="f">Less chewing, more thinking</span><span class="a s" data-row>Less routine, more creative thinking</span></div>
+      <div class="row"><span class="k">04</span><span class="t">Neutral power</span><span class="f">Cooks the meal or burns the village</span><span class="a s" data-row>Teaches the student or does the cheating</span></div>
+      <div class="row"><span class="k">05</span><span class="t">Must be tended</span><span class="f">Dies out or burns out of control</span><span class="a s" data-row>Drifts, errs, takes over the thinking</span></div>
+      <div class="row"><span class="k">06</span><span class="t">Can't be undiscovered</span><span class="f">No going back</span><span class="a s" data-row>No going back</span></div>
+      <div class="row"><span class="k">07</span><span class="t">Created a new role</span><span class="f">The firekeeper</span><span class="a s" data-row>The mindful innovator</span></div>
+    </div>
+    <aside class="notes">One click per row. Trait 7 is your pivot: “AI created a new role too. The mindful innovator. That's who I'm asking you to become today.” Long version: after trait 4, go back to the village vote. “If you stood in village 1, that's your school's AI policy. That's the age-old thinking.”</aside>
+  </section>
+
+  <!-- LONG: HEARTHS -->
+  <section class="slide moment" data-scene="ai" data-v="long" data-live="hearths">
+    <span class="badge">Gather your hearth</span>
+    <h2>Your phone shows your hearth: four people from different villages.</h2>
+    <div class="hearths live-only" data-out="hearths"></div>
+    <p class="lede offline-only">Form groups of four. Include someone from each village.</p>
+    <aside class="notes">Grouping, done by the app: it mixes villages so every hearth holds different views. Hearths stay together for First Turn/Last Turn and the design challenge. Shift+G regroups if many late arrivals join.</aside>
+  </section>
+
+  <!-- FIRST TURN / LAST TURN -->
+  <section data-x="micro" class="slide" data-scene="ai" data-live="trait">
+    <p class="eyebrow signal">First turn, last turn</p>
+    <h2 style="margin-bottom:10px">Which of the seven traits hit you hardest?</h2>
+    <div class="ftlt">
+      <div><b>1 · Choose</b>Pick your trait on your phone.</div>
+      <div><b>2 · First turn</b>One person names their trait. No explanation yet.</div>
+      <div><b>3 · Responses</b>Each other person responds in turn, briefly.</div>
+      <div><b>4 · Last turn</b>The first person explains their choice. Then rotate.</div>
+    </div>
+    <div class="bars compact blue live-only" data-out="trait" style="margin-top:26px"></div>
+    <aside class="notes">Adaptive Schools: First Turn/Last Turn. The structure makes sure every voice is heard and the person who chose speaks last. Phones show each person their turn order inside their hearth. The bars show where the room landed; name the top trait out loud. Short version: groups of three with whoever is nearby.</aside>
+  </section>
+
+  <!-- ACT VI -->
+  <section class="slide act" data-scene="keeper" data-enter="whoosh">
+    <p class="num">Act V</p>
+    <p class="name">The Keeper</p>
+    <p class="sub">Becoming a mindful innovator</p>
+    <p class="strandline"><span>Honest about the flame</span></p>
+    <aside class="notes">The keeper is honest about how the flame is used, even when nobody is checking. Fire and signal now burn together. Shift your tone from storyteller to coach.</aside>
+  </section>
+
+  <!-- THE KEEPER'S PRACTICE -->
+  <section class="slide" data-scene="keeper">
+    <p class="eyebrow">The keeper's practice</p>
+    <h2 style="margin-bottom:18px">You've been practising it all session.</h2>
+    <div class="cards c4">
+      <div class="tool s"><h3>Pause</h3><p>Settle attention before acting.</p><p class="ai">Tonight: you closed your eyes in the dark.</p><p class="fam">In familiar terms: the hook</p></div>
+      <div class="tool s"><h3>Notice</h3><p>Name what you already assume.</p><p class="ai">Tonight: you chose a village.</p><p class="fam">In familiar terms: activating prior knowledge</p></div>
+      <div class="tool s"><h3>Question</h3><p>Raise one question against the assumption, with a peer.</p><p class="ai">Tonight: the reveal questioned the whole story.</p><p class="fam">In familiar terms: application and transfer</p></div>
+      <div class="tool s"><h3>Reflect</h3><p>Say what changed, and what's still unresolved.</p><p class="ai">Tonight: you'll leave with your spark.</p><p class="fam">In familiar terms: the plenary and exit ticket</p></div>
+    </div>
+    <p class="lede s" style="margin-top:30px">This session reached back to the first fire before it reached forward. Mindful learning looks back before it looks ahead.</p>
+    <aside class="notes">This is the meta moment: teachers realise the session itself modelled these four practices. Each move is a lesson stage they already run. The prompt reaches back before it reaches forward: memory and empathy first, then the future. Keep the attribution exactly as written.</aside>
+  </section>
+
+  <!-- THREE WAYS -->
+  <section class="slide" data-scene="keeper">
+    <p class="eyebrow">Three ways to hold the flame</p>
+    <h2>Which fire are your students sitting by?</h2>
+    <div class="cards c3">
+      <div class="way a s"><p class="tag">AI as assistant</p><h3>Fire that cooks for you</h3><p>The meal shows up. You learn nothing new. Useful, in its place.</p></div>
+      <div class="way g s"><p class="tag">AI as guide</p><h3>Learning to build the fire</h3><p>You understand the flame and can light it yourself. The thinking stays yours.</p></div>
+      <div class="way b s"><p class="tag">The burn zone</p><h3>Fire with no keeper</h3><p>It does the thinking for you. Now it's in control, and you are not.</p></div>
+    </div>
+    <aside class="notes">Assistant isn't bad: cooking for you freed time to think. The goal is to move students from assistant toward guide, and keep them out of the burn zone.</aside>
+  </section>
+
+  <!-- QUIZ 1 -->
+  <section class="slide moment" data-scene="keeper" data-live="quiz" data-q="0">
+    <span class="badge">Hold the flame · 1 of 3</span>
+    <h2>AI writes the lab report. The student submits it without reading it.</h2>
+    <div class="qopts" data-out="qopts0"><div class="qopt"><p class="k">A</p><h3>AI as assistant</h3><p class="n"><span data-out="q0o0">0</span> chose this</p></div><div class="qopt"><p class="k">B</p><h3>AI as guide</h3><p class="n"><span data-out="q0o1">0</span> chose this</p></div><div class="qopt right"><p class="k">C</p><h3>The burn zone</h3><p class="n"><span data-out="q0o2">0</span> chose this</p></div></div>
+    <p class="livestat live-only"><b data-out="q0count">0</b> answers locked in · faster answers earn more heat</p>
+    <p class="timer small" data-timer="20">0:20</p>
+    <p class="qwhy s" data-action="reveal-q">The fire did all the work and nobody kept it. That’s the burn zone.</p>
+    <aside class="notes">Quick game, Pear Deck style. The 20-second timer starts on its own. Click once to reveal the answer and the room's split. Correct answers earn up to 1,000 heat, more for speed. Use the split as the conversation: where did the room disagree, and why?</aside>
+  </section>
+
+  <!-- QUIZ 2 -->
+  <section class="slide moment" data-scene="keeper" data-live="quiz" data-q="1">
+    <span class="badge">Hold the flame · 2 of 3</span>
+    <h2>AI formats the citations so the student has more time to strengthen the argument.</h2>
+    <div class="qopts" data-out="qopts1"><div class="qopt right"><p class="k">A</p><h3>AI as assistant</h3><p class="n"><span data-out="q1o0">0</span> chose this</p></div><div class="qopt"><p class="k">B</p><h3>AI as guide</h3><p class="n"><span data-out="q1o1">0</span> chose this</p></div><div class="qopt"><p class="k">C</p><h3>The burn zone</h3><p class="n"><span data-out="q1o2">0</span> chose this</p></div></div>
+    <p class="livestat live-only"><b data-out="q1count">0</b> answers locked in · faster answers earn more heat</p>
+    <p class="timer small" data-timer="20">0:20</p>
+    <p class="qwhy s" data-action="reveal-q">It cooked the meal and freed time to think. A good assistant, in its place.</p>
+    <aside class="notes">Quick game, Pear Deck style. The 20-second timer starts on its own. Click once to reveal the answer and the room's split. Correct answers earn up to 1,000 heat, more for speed. Use the split as the conversation: where did the room disagree, and why?</aside>
+  </section>
+
+  <!-- QUIZ 3 -->
+  <section class="slide moment" data-scene="keeper" data-live="quiz" data-q="2">
+    <span class="badge">Hold the flame · 3 of 3</span>
+    <h2>AI asks the student questions until they find the flaw in their own design.</h2>
+    <div class="qopts" data-out="qopts2"><div class="qopt"><p class="k">A</p><h3>AI as assistant</h3><p class="n"><span data-out="q2o0">0</span> chose this</p></div><div class="qopt right"><p class="k">B</p><h3>AI as guide</h3><p class="n"><span data-out="q2o1">0</span> chose this</p></div><div class="qopt"><p class="k">C</p><h3>The burn zone</h3><p class="n"><span data-out="q2o2">0</span> chose this</p></div></div>
+    <p class="livestat live-only"><b data-out="q2count">0</b> answers locked in · faster answers earn more heat</p>
+    <p class="timer small" data-timer="20">0:20</p>
+    <p class="qwhy s" data-action="reveal-q">The student built the fire. The thinking stayed theirs. That’s a guide.</p>
+    <aside class="notes">Quick game, Pear Deck style. The 20-second timer starts on its own. Click once to reveal the answer and the room's split. Correct answers earn up to 1,000 heat, more for speed. Use the split as the conversation: where did the room disagree, and why?</aside>
+  </section>
+
+  <!-- BOARD: MID -->
+  <section data-x="micro" class="slide" data-scene="keeper" data-live="board">
+    <p class="eyebrow">The keepers' board</p>
+    <h2>The fire we are building together</h2>
+    <div class="heat"><i data-heat="1"></i></div>
+    <p class="livestat live-only"><b data-out="heat">0</b> heat from <b data-out="count">0</b> keepers</p>
+    <div class="boardcols live-only" style="display:grid"><div><h3>Brightest embers</h3><div class="ranks" data-out="top5"></div></div><div><h3>Hearths</h3><div class="ranks" data-out="hearthboard"></div></div></div>
+    <p class="lede offline-only">Every contribution adds heat to the room's fire.</p>
+    <aside class="notes">Lead with the shared fire, not the ranking: the heat bar is everyone's. Celebrate the brightest embers briefly and move on. Keep it light.</aside>
+  </section>
+
+  <!-- ASSESSMENT: THE OUTDATED OUTCOME -->
+  <section class="slide" data-scene="keeper">
+    <p class="eyebrow">Rethinking how students show learning</p>
+    <p class="big">After fire, no one judged a hunter by how well he chewed raw meat.</p>
+    <p class="lede s" style="margin-top:44px">When a tool can produce the answer, the answer stops being proof of learning.</p>
+    <p class="lede s" style="margin-top:18px;color:var(--bone)">That's why the fight against “cheating” feels endless. <span class="ember">We're still grading the meal.</span></p>
+    <aside class="notes">The idea here is letting go of an assignment we're attached to because it's familiar. Get a laugh on the first line, then land the point. Cheating is a symptom: the outcome we ask for is outdated. If AI can produce the essay, the essay alone can't tell us who learned. The thinking is the skill, not the tool or the method.</aside>
+  </section>
+
+  <!-- ASSUMPTIONS WALL -->
+  <section data-x="micro" class="slide" data-scene="keeper" data-live="wall">
+    <p class="eyebrow">Assumptions wall</p>
+    <h2>Finish this, anonymously: “One assumption I hold about AI and cheating is…”</h2>
+    <div class="wall live-only" data-out="wall"></div>
+    <p class="livestat live-only"><b data-out="wallcount">0</b> assumptions on the wall</p>
+    <p class="lede offline-only">Write it on a sticky note and post it on the wall.</p>
+    <aside class="notes">Adaptive Schools: Assumptions Wall. Surface assumptions without judging them. Read three aloud. Ask: “Which of these is about the tool, and which is about the outcome we ask for?” That sets up the next slide.</aside>
+  </section>
+
+  <!-- ASSESSMENT: THE SHIFT -->
+  <section class="slide" data-scene="keeper">
+    <p class="eyebrow">Judge the cook, not just the meal</p>
+    <h2>The thinking is the skill. Make it visible.</h2>
+    <div class="shift">
+      <div class="srow s"><span class="from">Catching cheating</span><span class="arr">→</span><span class="to">Seeing thinking</span></div>
+      <div class="srow s"><span class="from">The final product</span><span class="arr">→</span><span class="to">The process and decisions behind it</span></div>
+      <div class="srow s"><span class="from">One right answer</span><span class="arr">→</span><span class="to">Choices students can explain and defend</span></div>
+      <div class="srow s"><span class="from">Hiding AI use</span><span class="arr">→</span><span class="to">Saying how AI was used, and why</span></div>
+      <div class="srow s"><span class="from">Grading the tool's output</span><span class="arr">→</span><span class="to">Assessing the judgment applied to it</span></div>
+    </div>
+    <p class="small s" style="margin-top:30px">Evidence of thinking: build logs, drafts and iterations, decision points, a conversation or defense, reflection.</p>
+    <aside class="notes">One click per row. Show a real example here: your Daily Growth Log build logs, where students record decisions and changes as they work. Ask the room: “Which of your assessments could AI complete today? What would you ask for instead?” (Long version: 2 minutes of quick answers.)</aside>
+  </section>
+
+  <!-- LONG: FIRE LANGUAGE -->
+  <section class="slide" data-scene="keeper" data-v="long">
+    <p class="eyebrow">Now you speak fire</p>
+    <h2>A shared language for your classroom</h2>
+    <div class="gloss">
+      <div><span class="term">A prompt</span><span class="fire">The spark</span></div>
+      <div><span class="term">AI literacy</span><span class="fire">Fire safety</span></div>
+      <div><span class="term">Data and computing power</span><span class="fire">Fuel</span></div>
+      <div><span class="term">Hallucination</span><span class="fire">Smoke</span></div>
+      <div><span class="term">Guardrails and policy</span><span class="fire">The hearth</span></div>
+      <div><span class="term">Over-reliance</span><span class="fire">Sleeping by the fire</span></div>
+      <div><span class="term">The teacher</span><span class="fire">The keeper</span></div>
+      <div><span class="term">AI used on purpose</span><span class="fire">A controlled burn</span></div>
+    </div>
+    <aside class="notes">Invite teachers to use this language with students. “Is that flame or smoke?” is a great question to ask about any AI output.</aside>
+  </section>
+
+  <!-- AILIT FOUR DOMAINS -->
+  <section data-x="micro" class="slide" data-scene="keeper">
+    <p class="eyebrow">The world is naming it too</p>
+    <h2 style="margin-bottom:22px">Four domains of AI literacy, in the language of fire</h2>
+    <div class="cards c4">
+      <div class="tool s"><h3>Engage with AI</h3><p>Tell flame from smoke.</p><p class="ai">Be a critical, responsible participant in a world shaped by AI.</p></div>
+      <div class="tool s"><h3>Create with AI</h3><p>Charcoal on the wall. The art stays yours.</p><p class="ai">Use AI as a creative partner while keeping human agency.</p></div>
+      <div class="tool s"><h3>Manage AI</h3><p>The keeper decides what the fire does and what the hands do.</p><p class="ai">Divide the work between humans and AI on purpose.</p></div>
+      <div class="tool s"><h3>Shape AI</h3><p>Build the hearth around human needs.</p><p class="ai">Help AI systems reflect human values.</p></div>
+    </div>
+    <p class="small" style="margin-top:28px">Source: AI Literacy Framework for Primary and Secondary Education, European Commission and OECD, with CodeAI (finalised June 2026).</p>
+    <aside class="notes">The European Commission and the OECD finalised this framework in June 2026: four domains and 19 competences. It will inform the OECD's first PISA assessment of media and AI literacy in 2029. The point for the room: the keeper's job you've just heard about is now an international expectation. Manage AI is our guide-versus-assistant slide. Shape AI is the hearth.</aside>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section data-x="micro" class="slide" data-scene="keeper">
+    <p class="eyebrow">The keeper's toolkit</p>
+    <h2 style="margin-bottom:22px">Seven ways of thinking</h2>
+    <div class="cards c4">
+      <div class="tool s"><h3>Design</h3><p>Hearth, lamp, kiln: built around a human need.</p><p class="ai">Start with people. Let AI help you prototype.</p></div>
+      <div class="tool s"><h3>Computational</h3><p>Tinder, kindling, fuel, in order.</p><p class="ai">Give clear instructions. Debug weak answers.</p></div>
+      <div class="tool s"><h3>Systems</h3><p>One spark touches the whole forest.</p><p class="ai">Every use ripples out to learning, fairness and energy.</p></div>
+      <div class="tool s"><h3>Critical</h3><p>Tell flame from smoke.</p><p class="ai">Tell truth from confident error.</p></div>
+      <div class="tool s"><h3>Creative</h3><p>Charcoal on the cave wall.</p><p class="ai">New ways to express. The voice stays yours.</p></div>
+      <div class="tool s"><h3>Entrepreneurial</h3><p>Potters and smiths built livelihoods.</p><p class="ai">New problems worth solving.</p></div>
+      <div class="tool s"><h3>Mindful</h3><p>Know yourself near the flame.</p><p class="ai">Know what it's doing to you and others.</p></div>
+      <div class="tool sum s"><p>Fire never made anyone wise. Their thinking did.</p></div>
+    </div>
+    <aside class="notes">Systems: Indigenous peoples used controlled burns to care for whole landscapes, which is deep systems thinking. Mindful: this is ASBGV's strength (Mindful Thinking, Listening, Speaking). The key message: AI doesn't replace these ways of thinking. It makes them matter more.</aside>
+  </section>
+
+  <!-- SPEND A BUCK -->
+  <section data-x="micro" class="slide" data-scene="keeper" data-live="buck">
+    <p class="eyebrow">Spend a buck</p>
+    <h2 style="margin-bottom:6px">You have four quarters. Spend them on the thinking your students need most.</h2>
+    <div class="bars compact live-only" data-out="buck"></div>
+    <p class="livestat live-only"><b data-out="buckcount">0</b> people have spent their dollar</p>
+    <p class="lede offline-only">Put a dot on the chart paper for each quarter you spend.</p>
+    <aside class="notes">Adaptive Schools: Spend a Buck, a fast way to set priorities as a group. Ask the room about the lowest bar: “What happens to our students if nobody invests here?”</aside>
+  </section>
+
+  <!-- LONG: ACTIVITY -->
+  <section class="slide moment" data-scene="keeper" data-v="long">
+    <span class="badge">Design challenge</span>
+    <h1>Light one controlled burn.</h1>
+    <p class="lede">With a partner, pick one way of thinking from the toolkit. Design one moment in an upcoming lesson where AI acts as a <span class="signal">guide</span>, not an assistant.</p>
+    <p class="small s" style="margin-top:26px">What do students do before they use it? What do they do with what it gives them? How do they show the thinking is theirs?</p>
+    <p class="timer" data-timer="480">8:00</p>
+    <aside class="notes">Click once to show the three prompts, again to start the timer. Then take two or three quick shares: 30 seconds each.</aside>
+  </section>
+
+  <!-- LONG: CARD STACK AND SHUFFLE -->
+  <section class="slide moment" data-scene="keeper" data-v="long" data-live="shuffle">
+    <span class="badge">Card stack and shuffle</span>
+    <h2>Write one piece of evidence of thinking you could ask students for.</h2>
+    <p class="lede">Then the stack shuffles and you get a colleague's card. Spark the ones you'd steal.</p>
+    <p class="livestat live-only s" data-action="deal" style="display:block">Shuffled and dealt. <b data-out="dealt">0</b> cards in circulation.</p>
+    <div class="topcards live-only" data-out="topcards"></div>
+    <p class="livestat live-only"><b data-out="cardcount">0</b> cards in the stack</p>
+    <aside class="notes">Adaptive Schools: Card Stack and Shuffle. Give people 2 minutes to write, then click once to shuffle and deal: each phone gets someone else's card. Give 2 minutes to read and spark, and the top cards rise on screen. Read the top three aloud.</aside>
+  </section>
+
+  <!-- HEARTH THESIS -->
+  <section data-x="micro" class="slide" data-scene="keeper">
+    <p class="eyebrow">Safety and expression</p>
+    <div class="quote">
+      <p class="q">The hearth doesn't make the fire smaller. It lets the fire keep burning all night.</p>
+    </div>
+    <p class="lede s" style="margin-top:44px">Digital citizenship is the hearth. It is what lets students' expression keep burning.</p>
+    <aside class="notes">This is the thesis. Safety and expression aren't opposites. The keepers' code becomes digital citizenship: protect yourself, protect others, be honest about the flame, pass it down.</aside>
+  </section>
+
+  <!-- MISSION -->
+  <section data-x="micro" class="slide" data-scene="keeper" data-live="render">
+    <p class="eyebrow">Our mission already says it</p>
+    <div class="quote">
+      <p class="q">“We provide the foundation for lifelong learning to become mindful and wise leaders.”</p>
+      <p class="src">American School of Bangkok Green Valley · <em>The School of Mindful and Wise Leaders</em></p>
+    </div>
+    <div class="cloud live-only" data-out="rendercloud" style="min-height:120px"></div>
+    <p class="lede s" style="margin-top:34px">A mindful innovator is a mindful and wise leader, standing at the fire.</p>
+    <aside class="notes">Adaptive Schools: Text Rendering, in its shortest form. Each phone asks for the one word from the mission that matters most to that person. The cloud forms behind the quote. Read the biggest word aloud, then click for the last line. This isn't an outside programme. It's the school's mission in action.</aside>
+  </section>
+
+  <!-- SIX QUALITIES -->
+  <section data-x="micro" class="slide" data-scene="keeper">
+    <p class="eyebrow">Portrait of a mindful innovator</p>
+    <h2 style="margin-bottom:18px">Six qualities of a mindful innovator</h2>
+    <div class="cards c3" style="gap:18px 26px">
+      <div class="tool s"><h3>Present</h3><p>Settles attention before a demanding task, not after it goes wrong.</p><p class="ai">Watches the flame.</p></div>
+      <div class="tool s"><h3>Accountable</h3><p>Tells the truth about how the work was made, even when nobody is checking.</p><p class="ai">Is honest about the flame.</p></div>
+      <div class="tool s"><h3>Objective</h3><p>Separates a judgement about the work from a judgement about themselves.</p><p class="ai">Tells flame from smoke.</p></div>
+      <div class="tool s"><h3>Responsive</h3><p>Responds rather than reacts, with consequences in view.</p><p class="ai">Lives in the third village.</p></div>
+      <div class="tool s"><h3>Adaptable</h3><p>Revises, fails usefully and lets a finished thing go.</p><p class="ai">Knows the fire can't be unfound.</p></div>
+      <div class="tool s"><h3>Wise</h3><p>Learns through other people's experience.</p><p class="ai">Passes the flame down.</p></div>
+    </div>
+    <aside class="notes">These six qualities describe what mindfulness looks like in a learner who uses AI well: present, accountable, objective, responsive, adaptable and wise. Each one ties back to a moment in the story. Ask groups to use at least one of these words in their matchbook definition.</aside>
+  </section>
+
+  <!-- MATCHBOOK DEFINITION -->
+  <section data-x="micro" class="slide" data-scene="keeper" data-live="matchbook">
+    <p class="eyebrow">Matchbook definition</p>
+    <h2>In twelve words or fewer, as a hearth: a mindful innovator is…</h2>
+    <div class="wall live-only" data-out="matchbook"></div>
+    <p class="livestat live-only"><b data-out="matchcount">0</b> definitions written by this room</p>
+    <p class="lede offline-only">Agree on one definition with your group. Small enough to fit on a matchbook.</p>
+    <aside class="notes">Adaptive Schools: Matchbook Definition. Groups agree on a definition short enough to fit on a matchbook. One person per hearth types it. Read two or three. The room has just defined the role you're about to invite them into.</aside>
+  </section>
+
+  <!-- CONTINUUM: AFTER -->
+  <section class="slide moment" data-scene="keeper" data-live="stance2">
+    <span class="badge">Where do you stand now?</span>
+    <h2>How should AI live in your classroom, now?</h2>
+    <div class="cont" data-out="cont2"><div class="rail"></div><div class="dots"></div><p class="lab l">Keep it out</p><p class="lab m">Keep it, with care</p><p class="lab r">Let it run free</p></div>
+    <p class="livestat live-only"><b data-out="s2count">0</b> placed · hollow dots show where the room began</p>
+    <p class="lede offline-only">Stand on the line again. Did anyone move?</p>
+    <aside class="notes">The same continuum as the opening. Hollow dots are where the room started; solid dots are now. Name the shift out loud, whichever way it went. Ask one person who moved: what moved you?</aside>
+  </section>
+
+  <!-- THE PITCH -->
+  <section class="slide" data-scene="keeper" data-live="commit">
+    <p class="eyebrow">The invitation</p>
+    <h1>Become a mindful innovator.</h1>
+    <p class="line s">Light it with <span class="ember">forethought</span>.</p>
+    <p class="line s">Watch the flame, and tell it from the smoke.</p>
+    <p class="line s">Judge the thinking, not just the meal.</p>
+    <p class="line s">Build the hearth that keeps everyone safe.</p>
+    <p class="line s">Teach the young to tend it.</p>
+    <p class="lede s" style="margin-top:28px;color:var(--bone)">This week: <span class="signal">one controlled burn</span>, one lesson where AI guides your students’ thinking instead of doing it for them.</p>
+    <aside class="notes">This is your ask. Make it personal and specific. Look at the village 1 side of the room when you say it.</aside>
+  </section>
+
+  <!-- LONG: EXIT SPARK -->
+  <section class="slide moment" data-scene="keeper" data-v="long" data-live="commit">
+    <span class="badge">Your spark</span>
+    <h1>Before you leave, finish two sentences.</h1>
+    <p class="line">My controlled burn this week is…</p>
+    <p class="line">One thing I'll protect as a keeper is…</p>
+    <p class="timer" data-timer="120">2:00</p>
+    <aside class="notes">Hand out index cards. Collect them at the door, and follow up next week.</aside>
+  </section>
+
+  <!-- BOARD: FINAL -->
+  <section class="slide" data-scene="keeper" data-live="report">
+    <p class="eyebrow">The keepers' board</p>
+    <h2>The fire we built together</h2>
+    <div class="heat"><i data-heat="1"></i></div>
+    <p class="livestat live-only"><b data-out="heat">0</b> heat from <b data-out="count">0</b> keepers</p>
+    <div class="boardcols live-only" style="display:grid"><div><h3>Brightest embers</h3><div class="ranks" data-out="top5"></div></div><div><h3>Your report</h3><p class="lede" style="font-size:28px">Tap <b class="ember">Download my report</b> on your phone: your words, your choices, your badges and your commitment.</p></div></div>
+    <p class="lede offline-only">Thank you for keeping the fire.</p>
+    <aside class="notes">Give people 60 seconds to download their report before the final slide. Press Shift+D to download the room report for yourself.</aside>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="slide act" data-scene="close" data-live="close">
+    <p class="num">The Second Fire</p>
+    <p class="name">Tend the fire.</p>
+    <p class="sub">Forethought over afterthought.</p>
+    <p class="livestat live-only" style="justify-content:center"><b data-out="commitcount">0</b>&nbsp;controlled burns lit this week</p>
+    <div class="ticker live-only" style="justify-content:center" data-out="ticker"></div>
+    <aside class="notes">End on silence. Let the fire sound run as people stand up.</aside>
+  </section>
+
+  <div id="emberlayer" aria-hidden="true"></div>
+  <div class="prog" id="prog"></div>
+  <div class="tt-production" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 918 126"><path fill="currentColor" fill-rule="evenodd" d="M 82.9 114.2 C 81.5 113.0 80.0 111.7 79.6 111.2 L 78.8 110.5 L 78.7 75.7 L 78.5 40.8 L 58.3 40.7 C 47.2 40.6 38.0 40.4 37.8 40.2 C 37.5 40.1 36.3 38.4 35.0 36.4 C 33.6 34.4 31.9 31.9 31.1 30.8 C 30.3 29.7 29.7 28.5 29.7 28.3 C 29.7 27.9 30.2 27.7 31.6 27.5 C 32.6 27.4 57.8 27.3 87.4 27.4 C 131.0 27.4 141.4 27.5 141.7 27.8 C 141.9 28.2 141.1 29.6 138.4 33.7 C 136.4 36.7 134.4 39.5 134.0 39.9 L 133.3 40.7 L 113.3 40.7 C 93.9 40.7 93.3 40.7 93.0 41.3 C 92.8 41.7 92.7 53.3 92.7 76.2 C 92.7 108.2 92.6 110.5 92.1 111.2 C 91.0 112.4 86.2 116.3 85.7 116.3 C 85.6 116.3 84.3 115.4 82.9 114.2 Z M 75.8 108.7 C 75.6 108.6 73.7 107.5 71.5 106.3 C 67.6 104.3 64.7 102.7 64.3 102.4 C 64.2 102.3 64.1 91.7 64.0 78.7 L 63.8 55.2 L 56.2 55.1 C 50.6 55.0 48.4 54.9 48.0 54.6 C 47.6 54.3 46.3 52.6 45.0 50.8 C 43.8 49.0 42.6 47.4 42.4 47.2 C 42.3 47.0 41.4 45.8 40.5 44.6 C 39.4 43.0 39.1 42.3 39.4 42.2 C 39.6 42.1 48.2 42.0 58.5 42.1 L 77.2 42.2 L 77.2 75.5 C 77.2 105.1 77.1 108.8 76.7 108.9 C 76.4 109.0 76.0 108.9 75.8 108.7 Z M 94.2 108.8 C 94.0 108.3 94.0 43.3 94.2 42.6 C 94.4 42.0 95.4 42.0 113.5 42.0 C 127.6 42.0 132.7 42.1 132.7 42.4 C 132.7 42.8 125.7 52.7 124.4 54.1 L 123.5 55.0 L 116.0 55.0 C 111.8 55.0 108.2 55.1 107.9 55.2 C 107.4 55.4 107.3 57.8 107.3 78.9 L 107.3 102.3 L 106.1 103.1 C 105.4 103.5 102.9 104.9 100.5 106.1 C 98.1 107.4 96.0 108.5 95.9 108.7 C 95.5 109.1 94.4 109.1 94.2 108.8 Z M 142.6 79.6 C 142.6 79.5 142.4 76.0 142.3 71.8 L 142.2 64.2 L 138.1 64.1 C 134.5 64.0 134.0 63.9 133.7 63.3 C 133.2 62.5 133.6 61.7 134.5 61.5 C 134.8 61.4 139.2 61.4 144.1 61.4 C 152.2 61.5 153.1 61.6 153.5 62.1 C 153.7 62.5 153.7 62.8 153.5 63.2 C 153.2 63.7 152.4 63.9 149.1 64.0 L 145.2 64.2 L 145.1 71.5 C 145.0 76.2 144.9 78.9 144.6 79.2 C 144.3 79.6 142.8 79.9 142.6 79.6 Z M 156.5 79.3 C 156.4 79.1 156.3 75.1 156.3 70.4 C 156.3 61.5 156.3 61.4 157.7 61.3 C 158.6 61.3 158.8 62.0 159.0 65.7 L 159.2 69.2 L 167.0 69.2 L 174.8 69.2 L 175.0 65.5 C 175.1 62.6 175.3 61.8 175.7 61.5 C 176.2 61.3 176.4 61.3 176.8 61.7 C 177.2 62.1 177.3 63.6 177.4 70.6 C 177.4 75.8 177.3 79.2 177.1 79.4 C 176.9 79.6 176.4 79.7 176.0 79.6 C 175.2 79.5 175.2 79.4 175.0 75.8 L 174.8 72.2 L 166.9 72.1 L 159.0 72.0 L 159.0 75.2 C 159.0 76.9 158.8 78.7 158.7 79.0 C 158.3 79.7 156.9 79.9 156.5 79.3 Z M 182.4 79.3 C 182.1 79.0 182.0 76.6 182.0 70.6 C 182.0 63.6 182.1 62.3 182.5 61.9 C 183.0 61.4 184.4 61.3 192.6 61.3 C 203.0 61.3 203.2 61.4 202.9 63.1 L 202.8 63.8 L 194.0 64.0 L 185.2 64.2 L 185.2 66.7 L 185.2 69.2 L 192.9 69.3 L 200.7 69.3 L 200.9 70.2 C 201.3 71.9 200.9 72.0 192.6 72.0 L 185.0 72.0 L 185.1 74.4 L 185.2 76.8 L 193.9 76.9 C 203.4 77.0 203.3 77.0 202.9 78.8 L 202.7 79.7 L 192.7 79.7 C 185.5 79.7 182.7 79.6 182.4 79.3 Z M 220.4 79.2 C 220.1 78.9 220.0 76.2 219.9 71.5 L 219.8 64.2 L 215.9 64.1 C 213.6 64.0 211.7 63.8 211.4 63.6 C 210.9 63.1 210.9 62.5 211.5 61.9 C 212.0 61.4 213.3 61.3 221.3 61.3 C 226.3 61.3 230.7 61.5 230.9 61.6 C 231.2 61.8 231.3 62.3 231.3 62.9 L 231.2 63.8 L 227.0 64.0 L 222.8 64.2 L 222.7 71.5 C 222.7 78.9 222.5 79.7 221.3 79.7 C 221.0 79.7 220.6 79.5 220.4 79.2 Z M 236.3 79.2 C 235.0 78.6 234.2 77.9 233.5 76.8 C 232.9 75.9 232.8 75.3 232.9 70.7 C 232.9 66.6 233.0 65.3 233.4 64.5 C 234.8 61.9 236.5 61.3 243.5 61.3 C 249.6 61.3 251.2 61.7 252.8 63.3 C 254.2 64.7 254.7 66.4 254.7 70.8 C 254.7 75.7 253.8 77.7 251.2 79.0 C 249.9 79.6 249.1 79.7 243.5 79.6 C 239.4 79.6 236.9 79.5 236.3 79.2 Z M 258.9 79.2 C 258.8 78.9 258.7 74.9 258.7 70.3 C 258.7 59.2 258.8 59.1 264.0 66.3 C 265.7 68.7 267.4 71.0 267.7 71.4 C 269.1 73.5 271.1 76.0 271.3 76.0 C 271.5 76.0 271.9 75.5 272.3 74.9 C 272.6 74.3 274.2 72.0 275.7 70.0 C 277.3 67.9 279.0 65.5 279.5 64.7 C 280.7 62.9 282.2 61.3 282.6 61.3 C 282.8 61.3 283.2 61.6 283.5 61.9 C 283.9 62.3 284.0 63.6 284.0 70.5 C 284.0 79.2 283.9 79.8 282.3 79.6 L 281.5 79.5 L 281.4 73.6 C 281.3 69.0 281.2 67.7 280.9 67.7 C 280.6 67.7 279.7 68.8 278.7 70.1 C 274.4 76.3 271.8 79.6 271.3 79.7 C 270.7 79.7 269.5 78.4 268.0 76.2 C 267.4 75.3 266.0 73.3 264.8 71.7 C 263.6 70.1 262.4 68.5 262.1 68.1 C 261.8 67.6 261.5 67.4 261.3 67.6 C 261.1 67.7 261.0 70.5 260.9 73.7 L 260.8 79.5 L 260.0 79.6 C 259.4 79.7 259.0 79.5 258.9 79.2 Z M 291.5 79.2 C 290.1 78.5 289.2 77.7 288.5 76.4 C 287.8 75.0 287.8 66.5 288.5 64.9 C 289.1 63.4 290.6 62.2 292.2 61.7 C 294.0 61.2 303.7 61.2 305.5 61.7 C 307.1 62.2 308.6 63.4 309.2 64.9 C 309.9 66.5 309.9 74.9 309.3 76.2 C 308.6 77.5 307.1 78.9 305.9 79.3 C 304.4 79.9 292.7 79.8 291.5 79.2 Z M 314.2 79.2 C 314.1 79.0 314.0 74.9 314.1 70.2 L 314.2 61.5 L 322.7 61.4 C 330.2 61.3 331.5 61.4 332.9 61.9 C 334.1 62.4 334.6 62.8 335.1 63.7 C 335.8 65.2 335.9 69.3 335.2 70.7 C 334.7 71.6 334.7 71.8 335.2 72.7 C 335.7 73.6 335.9 78.1 335.5 79.1 C 335.2 79.9 333.8 79.8 333.3 79.0 C 333.2 78.7 333.0 77.3 333.0 76.0 C 333.0 74.1 332.9 73.6 332.4 73.3 C 332.0 73.1 328.7 73.0 324.1 73.0 L 316.4 73.0 L 316.2 75.1 C 316.1 76.2 316.0 77.4 316.1 77.7 C 316.2 79.2 316.0 79.7 315.2 79.7 C 314.7 79.7 314.2 79.5 314.2 79.2 Z M 340.0 79.0 C 339.5 78.2 339.5 62.9 340.0 62.0 C 340.3 61.4 340.8 61.3 348.7 61.3 C 357.9 61.3 359.2 61.5 360.5 63.1 C 361.3 64.1 361.4 64.2 361.2 67.5 C 361.0 71.2 361.0 71.0 361.1 76.0 C 361.2 79.5 361.2 79.5 360.4 79.6 C 359.3 79.8 359.0 79.2 359.0 76.4 C 359.0 72.8 359.4 73.0 350.1 73.1 L 342.2 73.2 L 342.0 76.3 C 341.8 79.3 341.8 79.5 341.1 79.6 C 340.6 79.7 340.2 79.5 340.0 79.0 Z M 368.5 79.1 C 367.0 78.3 366.3 77.6 365.6 76.2 C 365.0 75.1 365.0 74.4 365.1 70.2 C 365.2 65.5 365.2 65.4 366.2 63.9 C 367.8 61.7 369.2 61.3 376.5 61.4 C 383.7 61.5 384.5 61.8 386.0 64.5 C 387.0 66.1 387.0 66.3 387.0 70.7 C 387.0 75.1 387.0 75.2 386.0 76.8 C 384.3 79.4 383.4 79.7 375.8 79.6 C 370.7 79.6 369.3 79.5 368.5 79.1 Z M 395.0 78.9 C 394.6 77.8 391.1 70.3 390.5 69.3 C 390.2 68.8 390.0 68.2 390.0 68.0 C 390.0 67.7 389.8 67.3 389.6 67.0 C 389.3 66.7 388.7 65.5 388.2 64.2 C 387.2 61.8 387.3 61.2 388.7 61.4 C 389.5 61.5 391.2 64.4 394.5 71.8 C 395.8 74.7 396.4 75.2 397.0 73.9 C 397.2 73.5 397.6 72.8 397.8 72.3 C 398.1 71.9 398.8 70.5 399.3 69.3 C 399.9 68.1 400.5 66.9 400.6 66.7 C 400.8 66.4 401.3 65.3 401.8 64.3 C 403.0 62.0 403.7 61.2 404.4 61.5 C 404.9 61.7 407.4 66.4 411.1 73.8 C 411.4 74.5 411.8 74.9 412.0 74.8 C 412.3 74.7 413.8 71.7 415.4 68.0 C 415.8 67.2 416.2 66.3 416.4 66.0 C 416.5 65.7 416.8 65.3 416.9 65.0 C 418.1 62.0 418.6 61.3 419.9 61.3 C 421.1 61.3 421.0 62.1 419.4 65.4 C 417.1 70.2 416.1 72.3 415.0 74.8 C 414.5 76.1 413.8 77.4 413.7 77.7 C 413.5 77.9 413.2 78.5 413.0 78.9 C 412.6 79.9 411.5 79.9 410.8 78.8 C 410.5 78.3 409.3 75.9 408.1 73.5 C 406.9 71.1 405.8 68.9 405.7 68.7 C 405.5 68.4 405.1 67.7 404.8 67.0 C 404.2 65.5 403.9 65.8 401.7 70.3 C 397.1 79.5 397.0 79.7 395.9 79.7 C 395.6 79.7 395.2 79.3 395.0 78.9 Z M 437.2 79.2 C 437.1 79.0 437.0 75.5 436.9 71.5 L 436.8 64.2 L 432.5 64.0 C 428.3 63.8 428.2 63.8 428.1 63.1 C 427.8 61.4 428.0 61.3 438.2 61.3 L 447.7 61.3 L 448.1 62.2 C 448.8 63.7 448.1 64.0 443.6 64.1 L 439.5 64.2 L 439.3 71.8 C 439.2 76.0 439.1 79.5 439.1 79.6 C 438.8 79.9 437.3 79.6 437.2 79.2 Z M 451.2 79.2 C 451.1 79.0 451.0 74.9 451.1 70.2 L 451.2 61.5 L 460.8 61.4 C 471.1 61.3 471.5 61.4 471.3 63.0 L 471.2 63.8 L 462.3 64.0 L 453.5 64.2 L 453.4 66.6 C 453.3 67.9 453.3 69.0 453.4 69.1 C 453.5 69.1 457.0 69.2 461.3 69.3 L 469.2 69.5 L 469.2 70.7 L 469.2 71.8 L 461.3 72.0 L 453.5 72.2 L 453.5 74.5 L 453.5 76.8 L 462.3 77.0 L 471.2 77.2 L 471.2 78.3 L 471.2 79.5 L 461.2 79.6 C 453.4 79.7 451.3 79.6 451.2 79.2 Z M 474.0 79.2 C 474.0 78.9 474.6 77.8 475.4 76.6 C 476.2 75.4 477.0 74.2 477.2 73.9 C 477.3 73.6 479.3 70.7 481.5 67.5 C 484.6 62.9 485.6 61.7 486.2 61.7 C 487.1 61.7 487.3 61.9 491.1 67.5 C 498.0 77.8 498.7 78.8 498.7 79.2 C 498.7 79.5 498.3 79.7 497.5 79.7 C 496.7 79.7 496.2 79.4 495.8 78.8 C 495.4 78.3 494.7 77.4 494.2 76.8 L 493.3 75.7 L 486.3 75.7 C 479.8 75.7 479.3 75.7 478.7 76.3 C 478.3 76.7 478.0 77.1 478.0 77.3 C 478.0 77.4 477.6 78.0 477.0 78.6 C 476.0 79.7 474.0 80.1 474.0 79.2 Z M 502.8 79.2 C 501.6 78.6 500.2 77.1 499.7 75.9 C 499.2 74.7 499.2 66.9 499.7 65.3 C 500.1 63.8 501.8 62.2 503.5 61.7 C 505.3 61.2 515.0 61.2 516.8 61.7 C 519.7 62.5 522.3 66.5 520.4 67.2 C 519.5 67.4 519.0 67.1 517.8 65.6 L 516.8 64.2 L 510.3 64.1 L 503.8 64.0 L 502.9 65.0 C 502.0 65.8 501.9 66.3 501.7 68.5 C 501.5 72.3 501.9 75.3 502.8 76.2 C 503.6 77.0 503.8 77.0 510.1 77.0 C 517.1 77.0 517.5 76.9 518.3 75.0 C 518.7 74.0 519.9 73.4 520.6 73.8 C 521.5 74.4 520.7 76.8 519.2 78.1 C 517.6 79.5 516.5 79.7 510.0 79.7 C 505.6 79.6 503.5 79.5 502.8 79.2 Z M 525.4 78.9 C 525.2 78.3 525.1 63.7 525.3 62.1 C 525.4 61.5 526.6 61.2 527.2 61.7 C 527.5 62.0 527.7 62.9 527.7 65.3 C 527.7 67.4 527.8 68.7 528.1 68.9 C 528.6 69.5 543.0 69.5 543.6 68.9 C 543.9 68.7 544.0 67.3 544.0 65.1 C 544.0 61.9 544.0 61.7 544.7 61.5 C 546.2 61.0 546.3 61.6 546.4 70.6 C 546.4 75.2 546.3 79.1 546.2 79.3 C 545.9 79.8 544.3 79.7 544.2 79.2 C 544.1 79.0 544.0 77.3 543.9 75.5 L 543.8 72.2 L 535.8 72.2 L 527.8 72.2 L 527.7 75.5 C 527.7 77.3 527.6 79.0 527.5 79.2 C 527.2 80.0 525.7 79.7 525.4 78.9 Z M 551.3 79.0 C 551.1 78.6 551.0 75.3 551.0 70.4 C 551.0 63.6 551.1 62.3 551.5 61.9 C 552.0 61.4 553.4 61.3 561.6 61.3 C 572.0 61.3 572.2 61.4 571.9 63.1 L 571.8 63.8 L 562.8 64.0 L 553.8 64.2 L 553.7 66.4 C 553.7 67.9 553.8 68.7 554.1 68.9 C 554.4 69.2 557.1 69.4 562.0 69.4 L 569.5 69.5 L 569.5 70.7 L 569.5 71.8 L 561.7 72.0 L 553.8 72.2 L 553.8 74.5 L 553.8 76.8 L 562.8 77.0 L 571.8 77.2 L 571.8 78.3 L 571.8 79.5 L 561.8 79.6 C 552.1 79.7 551.7 79.7 551.3 79.0 Z M 576.2 79.3 C 575.8 78.8 575.9 61.9 576.3 61.6 C 576.4 61.4 580.6 61.3 585.5 61.4 C 595.4 61.5 595.9 61.6 597.1 63.6 C 598.1 65.3 598.2 68.2 597.4 70.1 C 596.7 71.7 596.7 71.7 597.3 73.1 C 598.1 74.6 598.2 78.0 597.7 79.0 C 597.3 79.7 596.0 79.9 595.4 79.3 C 595.2 79.0 595.0 77.8 595.0 76.3 C 595.0 74.1 594.9 73.6 594.4 73.3 C 593.3 72.8 579.2 72.9 578.7 73.4 C 578.5 73.7 578.3 75.1 578.3 76.7 C 578.2 79.5 578.2 79.5 577.3 79.6 C 576.8 79.7 576.3 79.5 576.2 79.3 Z M 663.7 77.4 C 663.1 76.3 663.2 61.9 663.8 61.2 C 664.2 60.6 664.7 60.5 667.5 60.6 C 672.2 60.7 673.5 60.9 674.3 61.8 C 674.9 62.6 675.7 64.8 675.7 66.0 C 675.7 67.5 674.8 69.4 673.8 70.2 C 672.9 70.9 672.3 71.0 669.3 71.1 L 665.8 71.2 L 665.8 74.1 C 665.7 75.7 665.6 77.3 665.5 77.5 C 665.3 78.2 664.1 78.1 663.7 77.4 Z M 686.7 77.4 C 686.5 77.0 686.3 73.7 686.3 69.2 C 686.3 60.0 686.2 60.4 690.4 60.5 C 695.0 60.7 696.5 61.0 697.2 61.8 C 697.9 62.6 698.7 64.8 698.7 66.0 C 698.7 67.5 697.7 69.5 696.6 70.4 C 695.4 71.3 695.4 71.5 697.0 73.8 C 697.4 74.4 697.8 75.1 697.9 75.3 C 698.0 75.6 698.3 76.1 698.6 76.4 C 699.2 77.2 698.8 78.1 697.7 77.9 C 697.1 77.9 696.5 77.3 695.6 76.0 C 694.2 74.0 693.5 72.9 693.0 71.7 C 692.7 71.0 692.5 71.0 690.8 71.1 L 688.8 71.2 L 688.8 74.3 C 688.7 75.9 688.6 77.5 688.5 77.7 C 688.2 78.2 687.0 78.0 686.7 77.4 Z M 711.3 76.7 L 709.8 75.4 L 709.8 69.4 L 709.8 63.4 L 710.9 62.2 C 711.9 61.3 712.4 61.0 713.9 60.8 C 716.0 60.5 717.6 60.6 720.2 60.9 C 721.5 61.0 722.0 61.3 722.9 62.2 C 723.8 63.3 724.0 63.7 724.2 66.2 C 724.3 67.7 724.3 70.4 724.2 72.2 C 723.9 75.4 723.9 75.4 722.6 76.7 L 721.3 78.0 L 717.0 78.0 L 712.8 78.0 L 711.3 76.7 Z M 736.7 77.4 C 736.1 76.3 736.2 61.9 736.8 61.2 C 737.2 60.6 737.7 60.5 740.4 60.6 C 746.6 60.7 747.4 60.9 748.9 62.4 L 750.2 63.7 L 750.2 69.1 C 750.2 75.3 749.9 76.1 747.6 77.3 C 746.5 77.9 745.7 78.0 741.7 78.0 C 737.4 78.0 737.0 77.9 736.7 77.4 Z M 764.4 77.1 C 762.6 75.5 762.3 74.3 762.3 67.5 C 762.3 62.4 762.4 61.3 762.9 61.0 C 763.2 60.7 763.5 60.6 763.9 60.9 C 764.4 61.2 764.5 62.2 764.7 67.8 L 764.8 74.3 L 765.8 75.2 C 766.7 75.9 767.2 76.0 769.7 76.0 C 772.5 76.0 772.7 75.9 773.7 75.0 L 774.8 74.1 L 775.0 67.4 L 775.2 60.8 L 776.0 60.8 L 776.8 60.8 L 776.9 67.7 C 777.0 75.3 776.9 76.1 774.7 77.3 C 773.8 77.9 773.0 78.0 769.6 78.0 C 765.6 78.0 765.5 78.0 764.4 77.1 Z M 791.2 77.2 C 790.6 76.7 790.0 76.1 790.0 75.9 C 790.0 75.6 789.8 75.2 789.5 75.0 C 789.1 74.7 789.0 73.6 789.0 69.6 C 789.0 65.4 789.1 64.5 789.6 63.4 C 790.9 60.9 791.2 60.8 796.4 60.8 L 801.1 60.8 L 802.0 61.9 C 802.9 62.9 803.0 63.3 802.9 64.4 C 802.9 65.6 802.7 65.9 802.1 65.9 C 801.5 66.0 801.3 65.8 801.1 65.1 C 801.0 64.6 800.7 63.9 800.4 63.6 C 799.9 63.0 796.9 62.6 794.3 62.9 C 792.6 63.2 792.5 63.2 791.8 64.7 C 791.1 65.9 791.0 66.7 791.0 69.2 C 791.0 72.5 791.5 74.4 792.8 75.4 C 793.3 75.9 794.2 76.0 796.5 76.0 C 799.3 76.0 799.6 75.9 800.3 75.2 C 800.7 74.8 801.0 74.2 801.0 73.9 C 801.0 73.2 801.9 72.5 802.5 72.8 C 802.8 72.9 803.0 73.4 803.0 74.3 C 803.0 75.3 802.8 75.8 801.8 76.8 L 800.6 78.0 L 796.5 78.0 C 792.8 78.0 792.4 77.9 791.2 77.2 Z M 819.3 77.4 C 819.1 76.9 819.0 74.3 819.0 70.0 C 819.0 66.3 819.0 63.2 818.9 63.0 C 818.8 62.9 817.6 62.8 816.4 62.8 C 814.1 62.8 813.0 62.4 813.0 61.5 C 813.0 60.7 814.1 60.6 820.6 60.6 C 825.9 60.6 826.8 60.7 827.3 61.2 C 827.8 61.7 827.8 61.8 827.1 62.3 C 826.6 62.8 825.9 62.9 824.5 62.8 C 821.2 62.6 821.4 62.3 821.3 70.6 C 821.2 77.7 821.2 77.8 820.4 77.9 C 820.0 78.0 819.6 77.8 819.3 77.4 Z M 838.3 77.4 C 838.1 77.0 838.0 73.8 838.0 69.3 C 838.0 64.9 838.1 61.7 838.3 61.3 C 838.8 60.5 839.8 60.5 840.1 61.2 C 840.4 61.9 840.4 77.2 840.2 77.7 C 839.8 78.2 838.7 78.0 838.3 77.4 Z M 854.3 76.7 L 852.8 75.4 L 852.8 69.4 L 852.8 63.4 L 853.9 62.2 C 854.9 61.3 855.4 61.0 856.9 60.8 C 859.7 60.4 860.9 60.4 863.2 60.9 C 866.5 61.5 867.3 63.2 867.3 69.3 C 867.3 70.4 867.2 72.2 867.1 73.3 C 866.9 75.2 866.8 75.6 865.6 76.7 L 864.3 78.0 L 860.0 78.0 L 855.8 78.0 L 854.3 76.7 Z M 879.4 77.4 C 879.1 77.0 879.0 73.8 879.0 69.0 L 879.0 61.3 L 879.8 61.0 C 880.3 60.7 880.8 60.7 881.1 60.9 C 881.4 61.0 882.8 62.8 884.4 64.8 C 885.9 66.9 887.6 69.1 888.2 69.8 C 888.9 70.5 889.5 71.4 889.7 71.9 C 889.9 72.3 890.4 72.7 890.7 72.7 C 891.3 72.7 891.3 72.3 891.3 66.9 C 891.3 61.3 891.4 61.0 892.0 60.8 C 893.6 60.3 893.7 60.9 893.7 69.1 C 893.7 73.7 893.5 77.0 893.3 77.4 C 892.7 78.4 891.8 78.1 890.4 76.4 C 886.4 71.2 884.8 69.1 884.5 68.8 C 884.3 68.6 883.8 68.0 883.4 67.3 C 882.6 66.0 881.8 65.5 881.5 66.0 C 881.4 66.2 881.4 68.5 881.4 71.2 C 881.5 73.9 881.5 76.5 881.4 77.0 C 881.1 78.1 879.9 78.3 879.4 77.4 Z M 250.9 76.2 C 251.8 75.4 251.8 75.3 252.0 71.2 C 252.2 64.0 252.1 64.0 243.6 64.0 L 237.3 64.0 L 236.3 65.0 L 235.3 65.9 L 235.3 70.5 L 235.3 75.1 L 236.3 76.0 L 237.3 77.0 L 243.6 77.0 C 249.8 77.0 250.0 77.0 250.9 76.2 Z M 306.2 76.2 C 307.0 75.4 307.0 75.2 307.0 70.6 C 307.0 65.9 307.0 65.9 306.1 64.9 L 305.2 64.0 L 298.8 64.0 L 292.4 64.0 L 291.4 65.2 C 290.3 66.4 290.3 66.4 290.3 70.4 C 290.3 74.5 290.7 75.9 291.9 76.6 C 292.3 76.8 295.2 77.0 298.9 77.0 C 305.3 77.0 305.4 77.0 306.2 76.2 Z M 383.2 76.2 C 384.1 75.5 384.1 75.3 384.3 71.7 C 384.4 67.3 384.2 65.9 383.2 64.8 C 382.4 64.0 382.3 64.0 376.0 64.0 C 369.8 64.0 369.7 64.0 368.8 64.8 L 367.8 65.6 L 367.8 70.5 L 367.8 75.4 L 368.8 76.2 C 369.7 77.0 369.8 77.0 376.0 77.0 C 382.1 77.0 382.3 77.0 383.2 76.2 Z M 721.0 75.1 L 722.0 74.3 L 722.0 69.4 C 722.0 64.6 722.0 64.4 721.2 63.7 C 720.4 63.0 720.0 62.9 716.9 62.9 C 712.0 62.9 712.0 62.8 712.0 69.4 L 712.0 74.5 L 712.9 75.2 C 713.7 75.9 714.2 76.0 716.9 76.0 C 719.7 76.0 720.0 75.9 721.0 75.1 Z M 745.9 75.5 C 748.0 74.5 748.1 74.1 748.1 69.2 C 748.1 64.8 748.1 64.7 747.3 63.9 C 746.6 63.1 746.1 63.0 743.2 62.9 C 738.3 62.6 738.6 62.2 738.7 69.4 C 738.7 72.8 738.8 75.6 738.9 75.8 C 739.2 76.2 745.0 76.0 745.9 75.5 Z M 864.0 75.1 L 865.0 74.3 L 865.0 69.4 C 865.0 64.6 865.0 64.4 864.2 63.7 C 863.4 63.0 863.0 62.9 859.9 62.9 C 854.9 62.9 855.0 62.8 855.0 69.5 L 855.0 74.6 L 856.1 75.3 C 857.0 75.9 857.7 76.0 860.1 76.0 C 862.7 76.0 863.0 75.9 864.0 75.1 Z M 491.3 72.7 C 491.3 72.1 486.6 65.3 486.2 65.4 C 485.7 65.6 481.0 72.6 481.3 72.8 C 481.6 73.1 491.3 73.0 491.3 72.7 Z M 332.4 70.0 C 332.9 69.7 333.0 69.3 333.0 67.2 C 333.0 65.1 332.9 64.6 332.4 64.3 C 332.0 64.1 328.7 64.0 324.0 64.0 C 315.3 64.0 316.1 63.7 316.0 67.2 C 316.0 70.6 315.3 70.3 324.0 70.3 C 328.7 70.3 332.0 70.2 332.4 70.0 Z M 358.4 70.0 C 358.9 69.7 359.0 69.3 359.0 67.3 C 359.0 63.8 359.4 64.0 350.1 64.1 L 342.2 64.2 L 342.1 66.8 C 342.0 68.3 342.0 69.6 342.1 69.9 C 342.3 70.2 343.9 70.3 350.0 70.3 C 354.7 70.3 358.0 70.2 358.4 70.0 Z M 594.4 70.0 C 594.9 69.7 595.0 69.3 595.0 67.2 C 595.0 65.8 594.8 64.6 594.6 64.4 C 594.3 64.1 592.0 64.0 586.5 64.0 C 577.7 64.0 578.3 63.7 578.3 67.2 C 578.3 70.6 577.7 70.3 586.2 70.3 C 590.7 70.3 594.0 70.2 594.4 70.0 Z M 672.5 68.3 C 673.0 67.8 673.2 67.1 673.2 65.6 C 673.1 64.6 673.0 63.5 672.8 63.3 C 672.3 62.8 666.7 62.6 666.1 63.0 C 665.6 63.4 665.4 68.3 665.9 68.8 C 666.0 68.9 667.4 69.0 669.0 69.0 C 671.5 69.0 672.0 68.9 672.5 68.3 Z M 695.5 68.3 C 696.0 67.8 696.2 67.1 696.2 65.6 C 696.1 64.6 696.0 63.5 695.8 63.3 C 695.3 62.8 689.7 62.6 689.1 63.0 C 688.6 63.4 688.4 68.3 688.9 68.8 C 689.0 68.9 690.4 69.0 692.0 69.0 C 694.5 69.0 695.0 68.9 695.5 68.3 Z"/><rect x="634.6" y="44" width="1.6" height="56" fill="currentColor" opacity="0.55"/></svg></div>
+</main>
+
+<audio id="intro" src="intro.mp3" loop preload="auto"></audio>
+<div id="flash"></div>
+<div id="blackout"></div>
+
+<div id="controls" role="toolbar" aria-label="Presentation controls">
+  <button id="bPrev" aria-label="Previous">←</button>
+  <span class="count" id="count">1 / 1</span>
+  <button id="bNext" aria-label="Next">→</button>
+  <button id="bSound" aria-label="Toggle sound">Sound on</button>
+  <button id="bNotes" aria-label="Toggle speaker notes">Notes</button>
+  <button id="bFull" aria-label="Toggle full screen">Full screen</button>
+</div>
+
+<div id="notes" aria-live="polite"><div class="h">Speaker notes · <span id="notesN"></span></div><div id="notesT"></div></div>
+
+<div id="start">
+  <div class="box startgrid">
+    <div class="startqr" aria-hidden="true">
+      <p class="jl">Scan to join</p>
+      <div class="qbox" data-out="qr" data-size="220"></div>
+      <p class="qcode" data-out="code"></p>
+      <p class="qurl" data-out="url"></p>
+    </div>
+    <div>
+    <img class="screst" src="asb-crest.png" alt="American School of Bangkok Green Valley crest">
+    <p class="ver">Keynote · 20–30 min</p>
+    <h1>The Second Fire</h1>
+    <p>Scan to join on your phone. Best with the room lights low and speakers on.</p>
+    <button class="go" id="goSound">Light the fire</button>
+    <button class="quiet" id="goQuiet">Start without sound</button>
+    <p class="keys">→ or Space: next · ←: back · N: notes · S: sound · F: full screen · B: blackout · M: intro music · Shift+D: room report · Shift+R: new room code</p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+var MODE='short';
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- version filter ---------- */
+document.querySelectorAll('[data-v]').forEach(function(el){ if(el.dataset.v.split(' ').indexOf(MODE)<0) el.remove(); });
+document.querySelectorAll('[data-x]').forEach(function(el){ if(el.dataset.x.split(' ').indexOf(MODE)>=0) el.remove(); });
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var CYCLE=['pull','slide','zoom','rise'],ci=0;
+slides.forEach(function(sl){
+  if(sl.dataset.trans) return;
+  if(sl.classList.contains('act')) sl.dataset.trans='ignite';
+  else if(sl.classList.contains('moment')) sl.dataset.trans='iris';
+  else if(sl.querySelector('.big,.quote')) sl.dataset.trans='zoom';
+  else { sl.dataset.trans=CYCLE[ci%CYCLE.length]; ci++; }
+});
+var MOVES={pause:['Pause','settle attention before acting'],notice:['Notice','name what you already assume'],question:['Question','raise a question against the assumption'],reflect:['Reflect','what changed, and what is unresolved']};
+function splitInto(el,mode){
+  var i=0;
+  (function walk(node){
+    [].slice.call(node.childNodes).forEach(function(ch){
+      if(ch.nodeType===3){
+        var parts=ch.textContent.split(/(\s+)/), frag=document.createDocumentFragment();
+        parts.forEach(function(part){
+          if(!part) return;
+          if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part)); return; }
+          if(mode==='ch'){ var wrap=document.createElement('span'); wrap.style.whiteSpace='nowrap';
+            part.split('').forEach(function(c){ var sp=document.createElement('span'); sp.className='ch'; sp.style.setProperty('--i',i++); sp.textContent=c; wrap.appendChild(sp); });
+            frag.appendChild(wrap);
+          } else { var sp=document.createElement('span'); sp.className='w'; sp.style.setProperty('--i',i++); sp.textContent=part; frag.appendChild(sp); }
+        });
+        ch.parentNode.replaceChild(frag,ch);
+      } else if(ch.nodeType===1&&ch.tagName!=='BR'){ walk(ch); }
+    });
+  })(el);
+}
+if(!reduced){
+  document.querySelectorAll('.slide .title, .slide.act .name').forEach(function(el){splitInto(el,'ch');});
+  document.querySelectorAll('.slide h1:not(.title), .slide h2, .slide .big, .slide .reveal-big, .slide .quote .q').forEach(function(el){ if(!el.classList.contains('s')) splitInto(el,'w'); });
+}
+
+/* ---------- stage scale ---------- */
+var stage=document.getElementById('stage');
+function fit(){ var k=Math.min(window.innerWidth/1600,window.innerHeight/900); stage.style.setProperty('--k',k); }
+window.addEventListener('resize',fit); fit();
+
+/* ---------- audio ---------- */
+var A={ctx:null,on:true,crackle:0};
+function makeNoise(c,sec,brown){var n=Math.floor(c.sampleRate*sec),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),l=0;for(var i=0;i<n;i++){var w=Math.random()*2-1;if(brown){l=(l+0.02*w)/1.02;d[i]=l*3.5;}else d[i]=w;}return b;}
+function audioInit(){
+  if(A.ctx) return;
+  try{ var C=window.AudioContext||window.webkitAudioContext; A.ctx=new C(); }catch(e){ A.ctx=null; return; }
+  var c=A.ctx;
+  A.master=c.createGain(); A.master.gain.value=A.on?1:0; A.master.connect(c.destination);
+  A.white=makeNoise(c,2,false); A.brown=makeNoise(c,4,true);
+  var s=c.createBufferSource(); s.buffer=A.brown; s.loop=true;
+  var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=480;
+  A.fire=c.createGain(); A.fire.gain.value=0; s.connect(lp); lp.connect(A.fire); A.fire.connect(A.master); s.start();
+  A.hum=c.createGain(); A.hum.gain.value=0; A.hum.connect(A.master);
+  var hlp=c.createBiquadFilter(); hlp.type='lowpass'; hlp.frequency.value=900; hlp.connect(A.hum);
+  [110,110.6,164.8,220.4].forEach(function(f,i){var o=c.createOscillator();o.type=i===3?'triangle':'sine';o.frequency.value=f;var g=c.createGain();g.gain.value=i===3?0.08:0.3;o.connect(g);g.connect(hlp);o.start();});
+  A.delay=c.createDelay(1.5); A.delay.delayTime.value=0.38; var fb=c.createGain(); fb.gain.value=0.42; A.delay.connect(fb); fb.connect(A.delay); A.delay.connect(A.master);
+  crackleLoop();
+  applyScene(curScene,true);
+}
+function pop(level){
+  var c=A.ctx,t=c.currentTime,s=c.createBufferSource(); s.buffer=A.white;
+  var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1100+Math.random()*4800; bp.Q.value=0.7+Math.random()*3;
+  var g=c.createGain(), a=(0.03+Math.random()*0.2)*level, d=0.005+Math.random()*0.035;
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(a,t+0.001); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  s.connect(bp); bp.connect(g); g.connect(A.master); s.start(t,Math.random()*1.5,d+0.02);
+}
+function crackleLoop(){
+  var lvl=A.crackle;
+  if(A.ctx&&A.on&&lvl>0.01){ pop(lvl); if(Math.random()<0.25*lvl) pop(lvl*0.6); }
+  setTimeout(crackleLoop, lvl>0.01 ? 25+Math.random()*(380/(0.35+lvl*2)) : 300);
+}
+function ramp(param,v,tc){ if(!A.ctx) return; param.setTargetAtTime(v,A.ctx.currentTime,tc||0.8); }
+function whoosh(){
+  if(!A.ctx||!A.on) return; var c=A.ctx,t=c.currentTime,s=c.createBufferSource(); s.buffer=A.white;
+  var bp=c.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=1.2;
+  bp.frequency.setValueAtTime(220,t); bp.frequency.exponentialRampToValueAtTime(2600,t+0.75); bp.frequency.exponentialRampToValueAtTime(320,t+1.6);
+  var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.42,t+0.6); g.gain.exponentialRampToValueAtTime(0.0001,t+1.7);
+  s.connect(bp); bp.connect(g); g.connect(A.master); s.start(t,0,1.8);
+}
+function revealSfx(){
+  if(!A.ctx||!A.on) return; var c=A.ctx,t=c.currentTime;
+  var o=c.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(72,t); o.frequency.exponentialRampToValueAtTime(30,t+2.6);
+  var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.9,t+0.04); g.gain.exponentialRampToValueAtTime(0.0001,t+3.2);
+  o.connect(g); g.connect(A.master); o.start(t); o.stop(t+3.3);
+  var s=c.createBufferSource(); s.buffer=A.white; var lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=140;
+  var g2=c.createGain(); g2.gain.setValueAtTime(0.0001,t); g2.gain.exponentialRampToValueAtTime(0.5,t+0.02); g2.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+  s.connect(lp); lp.connect(g2); g2.connect(A.master); s.start(t,0,1.5);
+  [523.25,659.25,783.99,987.77,1318.51,1567.98].forEach(function(f,i){
+    var tt=t+0.9+i*0.14, os=c.createOscillator(); os.type='sine'; os.frequency.value=f;
+    var gg=c.createGain(); gg.gain.setValueAtTime(0.0001,tt); gg.gain.exponentialRampToValueAtTime(0.07,tt+0.03); gg.gain.exponentialRampToValueAtTime(0.0001,tt+2.6);
+    os.connect(gg); gg.connect(A.master); gg.connect(A.delay); os.start(tt); os.stop(tt+2.7);
+  });
+}
+function tick(){ if(A.ctx&&A.on&&A.crackle<0.05){ var c=A.ctx,t=c.currentTime,o=c.createOscillator(); o.type='sine'; o.frequency.value=1250; var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.025,t+0.005); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12); o.connect(g); g.connect(A.master); o.start(t); o.stop(t+0.15);} else if(A.ctx&&A.on){ pop(0.9); } }
+function noiseShot(opts){
+  if(!A.ctx||!A.on) return; var c=A.ctx,t=c.currentTime+(opts.delay||0),s=c.createBufferSource(); s.buffer=A.white;
+  var f=c.createBiquadFilter(); f.type=opts.type||'lowpass'; f.Q.value=opts.q||0.8;
+  f.frequency.setValueAtTime(opts.f0,t); f.frequency.exponentialRampToValueAtTime(opts.f1||opts.f0,t+opts.dur);
+  var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(opts.gain,t+(opts.att||0.01)); g.gain.exponentialRampToValueAtTime(0.0001,t+opts.dur);
+  s.connect(f); f.connect(g); g.connect(A.master); if(opts.wet) g.connect(A.delay); s.start(t,Math.random(),opts.dur+0.05);
+}
+function tone(f0,f1,dur,gain,type,delay,wet){
+  if(!A.ctx||!A.on) return; var c=A.ctx,t=c.currentTime+(delay||0),o=c.createOscillator(); o.type=type||'sine';
+  o.frequency.setValueAtTime(f0,t); if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  var g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(gain,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(A.master); if(wet) g.connect(A.delay); o.start(t); o.stop(t+dur+0.05);
+}
+function puff(){ noiseShot({type:'lowpass',f0:900,f1:160,dur:0.45,gain:0.32,att:0.02}); tone(140,70,0.3,0.08,'sine'); }
+function blip(){ tone(880,1320,0.09,0.045,'square'); tone(1320,1760,0.07,0.035,'square',0.08,true); }
+function riser(){ noiseShot({type:'bandpass',f0:300,f1:5200,dur:0.75,gain:0.22,att:0.6,q:2}); tone(220,440,0.7,0.04,'sine'); }
+function ignite(){
+  for(var i=0;i<5;i++) noiseShot({type:'highpass',f0:2500+Math.random()*2000,dur:0.03+Math.random()*0.04,gain:0.25,att:0.003,delay:i*0.025});
+  noiseShot({type:'lowpass',f0:400,f1:3200,dur:1.1,gain:0.38,att:0.35,delay:0.12});
+  tone(95,42,0.7,0.5,'sine',0.18);
+}
+function bell(){ [[392,0.12],[392*2.76,0.05],[392*5.4,0.025]].forEach(function(p){ tone(p[0],p[0],3.2,p[1],'sine',0,true); }); }
+function glitch(){ for(var i=0;i<7;i++){ var f=200+Math.random()*1800; tone(f,f*1.2,0.05,0.035,'square',0.9+i*0.045); } }
+function tensionStart(){
+  if(!A.ctx||!A.on||A.ten) return; var c=A.ctx,t=c.currentTime,g=c.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.11,t+6);
+  var o1=c.createOscillator(),o2=c.createOscillator(); o1.frequency.value=55; o2.frequency.value=82.6; o2.type='triangle';
+  o1.connect(g); o2.connect(g); g.connect(A.master); o1.start(); o2.start(); A.ten={g:g,o:[o1,o2]};
+}
+function tensionStop(hard){ if(!A.ten) return; var t=A.ctx.currentTime,T=A.ten; A.ten=null; T.g.gain.cancelScheduledValues(t); T.g.gain.setValueAtTime(T.g.gain.value,t); T.g.gain.exponentialRampToValueAtTime(0.0001,t+(hard?0.05:0.8)); setTimeout(function(){ T.o.forEach(function(o){try{o.stop();}catch(e){}}); },1200); }
+function transSfx(tr){ if(tr==='ignite') ignite(); else if(tr==='zoom') riser(); else if(tr==='iris') bell(); else if(tr==='rise') puff(); else whoosh(); }
+var introEl=document.getElementById('intro'), introOK=true, introFading=false;
+if(introEl){ introEl.addEventListener('error',function(){ introOK=false; }); }
+function introPlay(){ if(!introEl||!introOK||!A.on) return; introFading=false; introEl.volume=0.85; var pr=introEl.play(); if(pr&&pr.catch) pr.catch(function(){}); }
+function introFade(sec){ if(!introEl||introEl.paused||introFading) return; introFading=true; var v=introEl.volume,steps=Math.max(1,Math.round((sec||5)*20)),i=0;
+  var t=setInterval(function(){ i++; introEl.volume=Math.max(0,v*(1-i/steps)); if(i>=steps){ clearInterval(t); introEl.pause(); introEl.currentTime=0; introFading=false; } },50); }
+function setSound(on){ A.on=on; if(A.ctx) ramp(A.master.gain,on?1:0,0.3); document.getElementById('bSound').textContent=on?'Sound on':'Sound off'; }
+
+/* ---------- scenes ---------- */
+var SCENES={
+  embers:{int:0.6, ai:0, red:0,   fire:0.22, crackle:0.55, hum:0},
+  dark:  {int:0.15,ai:0, red:0,   fire:0.07, crackle:0.15, hum:0},
+  storm: {int:1.0, ai:0, red:0.7, fire:0.34, crackle:1.0,  hum:0},
+  calm:  {int:0.28,ai:0, red:0,   fire:0.11, crackle:0.25, hum:0},
+  hush:  {int:0.08,ai:0, red:0,   fire:0.03, crackle:0.05, hum:0},
+  reveal:{int:0.55,ai:1, red:0,   fire:0.0,  crackle:0,    hum:0.05},
+  ai:    {int:0.5, ai:1, red:0,   fire:0.0,  crackle:0,    hum:0.045},
+  keeper:{int:0.55,ai:0.45,red:0, fire:0.14, crackle:0.35, hum:0.03},
+  close: {int:0.45,ai:0.3,red:0,  fire:0.2,  crackle:0.5,  hum:0.015}
+};
+var curScene='embers', tgt=Object.assign({},SCENES.embers), cur=Object.assign({},SCENES.embers);
+function applyScene(name,instant){
+  var S=SCENES[name]||SCENES.embers; curScene=name; tgt=Object.assign({},S);
+  if(instant) cur=Object.assign({},S);
+  if(name==='reveal'||name==='ai') P.forEach(function(p){p.bt=1;});
+  if(A.ctx){ ramp(A.fire.gain,S.fire,name==='reveal'?0.25:1.2); ramp(A.hum.gain,S.hum,name==='reveal'?2.5:1.5); }
+  A.crackle=S.crackle;
+}
+
+/* ---------- particles ---------- */
+var cv=document.getElementById('fx'),cx=cv.getContext('2d'),W=0,H=0,DPR=1,P=[],acc=0,MAXP=reduced?45:170;
+function rs(){DPR=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
+window.addEventListener('resize',rs); rs();
+function spawn(){ var b=Math.random()<tgt.ai?1:0; P.push({x:Math.random()*W,y:H+8,vx:(Math.random()-.5)*.5,vy:-(0.35+Math.random()*1.25),life:0,max:260+Math.random()*380,s:0.8+Math.random()*2.4,w:Math.random()*6.28,bv:b,bt:b}); }
+function burst(x,y,n,blue,power){
+  for(var i=0;i<n;i++){ var a=Math.random()*6.283, v=(0.6+Math.random()*2.6)*(power||1);
+    P.push({x:x+(Math.random()-.5)*40,y:y+(Math.random()-.5)*20,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.2,life:0,max:50+Math.random()*80,s:0.6+Math.random()*1.8,w:0,bv:blue,bt:blue,spark:1}); }
+}
+function burstAt(el,n,power){ if(reduced) return; var r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+Math.min(r.height/2,60),n,cur.ai>0.6?1:(tgt.ai>0.3&&Math.random()<tgt.ai?1:0),power); }
+function lerp(a,b,t){return a+(b-a)*t;}
+function fireRGB(k,red){
+  var r,g,b;
+  if(k<0.4){var u=k/0.4;r=lerp(255,245,u);g=lerp(214,128,u);b=lerp(130,44,u);}else{var v=(k-0.4)/0.6;r=lerp(245,165,v);g=lerp(128,38,v);b=lerp(44,20,v);}
+  g=lerp(g,g*0.55,red); b=lerp(b,b*0.6,red); return [r,g,b];
+}
+var SIG=[108,189,255];
+function frame(){
+  for(var key in tgt){ cur[key]=lerp(cur[key],tgt[key],0.02); }
+  acc+=cur.int*(reduced?0.5:2.4);
+  while(acc>=1&&P.length<MAXP+260){spawn();acc-=1;} if(acc>3) acc=3;
+  cx.clearRect(0,0,W,H);
+  var fl=0.85+0.15*Math.sin(Date.now()/170)*Math.sin(Date.now()/97);
+  var gr=cx.createRadialGradient(W/2,H*1.12,0,W/2,H*1.12,H*0.95);
+  var fc=[lerp(240,SIG[0],cur.ai),lerp(105,SIG[1],cur.ai),lerp(36,SIG[2],cur.ai)];
+  gr.addColorStop(0,'rgba('+(fc[0]|0)+','+(fc[1]|0)+','+(fc[2]|0)+','+(0.26*(0.3+cur.int)*fl).toFixed(3)+')');
+  gr.addColorStop(1,'rgba(14,11,9,0)');
+  cx.fillStyle=gr; cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  var net=[];
+  for(var i=P.length-1;i>=0;i--){
+    var p=P[i]; p.bv=lerp(p.bv,p.bt,0.025); p.w+=0.03; p.life++;
+    if(p.spark){ p.vx*=0.955; p.vy=p.vy*0.955-0.035; p.x+=p.vx; p.y+=p.vy; }
+    else { var slow=1-p.bv*0.55; p.x+=p.vx+Math.sin(p.w)*0.4*(1-p.bv*0.5); p.y+=p.vy*(0.55+cur.int*0.8)*slow; }
+    var k=p.life/p.max;
+    if(k>=1||p.y<-20){P.splice(i,1);continue;}
+    var al=(1-k)*Math.min(1,k*10);
+    var fr=fireRGB(k,cur.red), r=lerp(fr[0],SIG[0],p.bv), g=lerp(fr[1],SIG[1],p.bv), b=lerp(fr[2],SIG[2],p.bv);
+    var rad=p.s*(1-k*0.5);
+    cx.fillStyle='rgba('+(r|0)+','+(g|0)+','+(b|0)+','+(al*0.16).toFixed(3)+')';
+    cx.beginPath(); cx.arc(p.x,p.y,rad*4,0,6.283); cx.fill();
+    cx.fillStyle='rgba('+(r|0)+','+(g|0)+','+(b|0)+','+(al*0.9).toFixed(3)+')';
+    cx.beginPath(); cx.arc(p.x,p.y,rad,0,6.283); cx.fill();
+    if(p.bv>0.6&&!p.spark&&net.length<90) net.push(p);
+  }
+  if(net.length>1&&!reduced){
+    cx.lineWidth=0.8;
+    for(var a=0;a<net.length;a++){for(var c2=a+1;c2<net.length;c2++){
+      var dx=net[a].x-net[c2].x, dy=net[a].y-net[c2].y, d2=dx*dx+dy*dy;
+      if(d2<16900){ var o=(1-Math.sqrt(d2)/130)*0.22*Math.min(net[a].bv,net[c2].bv);
+        cx.strokeStyle='rgba(108,189,255,'+o.toFixed(3)+')'; cx.beginPath(); cx.moveTo(net[a].x,net[a].y); cx.lineTo(net[c2].x,net[c2].y); cx.stroke(); }
+    }}
+  }
+  cx.globalCompositeOperation='source-over';
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+var flashEl=document.getElementById('flash');
+function flash(bg,o){ if(reduced) return; flashEl.style.background=bg; flashEl.style.setProperty('--fo',o); flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); }
+/* ---------- deck ---------- */
+var idx=0, step=0, timerId=null;
+var prog=document.getElementById('prog');
+slides.forEach(function(){prog.appendChild(document.createElement('b'));});
+function stepsOf(s){return [].slice.call(s.querySelectorAll('.s'));}
+function timerEl(s){return s.querySelector('[data-timer]');}
+function stopTimer(){ if(timerId){clearInterval(timerId);timerId=null;} document.querySelectorAll('.timer').forEach(function(t){t.classList.remove('go');}); }
+function fmt(n){var m=Math.floor(n/60),s=n%60;return m+':'+(s<10?'0':'')+s;}
+function resetTimers(s){ var t=timerEl(s); if(t){ t.textContent=fmt(+t.dataset.timer); t.dataset.state=''; } }
+function show(n,revealAll,quiet){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  stopTimer();
+  var old=slides[idx];
+  if(old!==slides[n]){ old.classList.remove('active'); old.classList.add('leaving'); setTimeout(function(){old.classList.remove('leaving');},900); }
+  idx=n; var s=slides[idx]; s.classList.remove('leaving'); s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+  if(s.dataset.enter!=='tension') tensionStop(false);
+  var st=stepsOf(s); step=revealAll?st.length:0;
+  st.forEach(function(e,i){ var on=i<step; e.classList.toggle('on',on); if(e.hasAttribute('data-row')) e.parentNode.classList.toggle('done',on); });
+  resetTimers(s);
+  if(s.dataset.live==='quiz'){ var qz=s.querySelector('.qopts'); if(qz) qz.classList.toggle('rev',!!LIVE.qrev[+s.dataset.q]&&revealAll); var tq=timerEl(s); if(tq&&!revealAll) startTimer(tq); }
+  var sc=s.dataset.scene||'embers';
+  if(revealAll){ st.forEach(function(e){ if(e.dataset.scene) sc=e.dataset.scene; }); }
+  applyScene(sc);
+  if(!quiet){ if(s.dataset.enter==='tension') tensionStart(); else transSfx(s.dataset.trans);
+    if(s.dataset.trans==='ignite'&&!reduced){ setTimeout(function(){ var nm=s.querySelector('.name,.title'); if(nm) burstAt(nm,60,1.6); flash('rgba(246,150,60,.35)',0.6); },350); } }
+  [].forEach.call(prog.children,function(b,i){b.classList.toggle('on',i<=idx);});
+  document.getElementById('count').textContent=(idx+1)+' / '+slides.length;
+  var nt=s.querySelector('.notes'); document.getElementById('notesT').textContent=nt?nt.textContent:'';
+  document.getElementById('notesN').textContent='Slide '+(idx+1)+' of '+slides.length;
+  try{ history.replaceState(null,'','#slide-'+(idx+1)); }catch(e){}
+  if(typeof liveOnSlide==='function') liveOnSlide();
+  if(idx>=2) introFade(5);
+  qrPanel();
+}
+function startTimer(t){
+  var left=+t.dataset.timer; t.dataset.state='run'; t.classList.add('go');
+  var half=t.dataset.half?Math.floor(left/2):-1;
+  timerId=setInterval(function(){ left--; t.textContent=fmt(Math.max(left,0)); if(left===half){ LIVE.speaker='B'; renderLive(); sendState(); bell(); } if(left>0&&left<=5) tone(1200,1200,0.08,0.05,'sine'); if(left<=0){ stopTimer(); t.dataset.state='done'; t.textContent='Time'; bell(); burstAt(t,40,1.4); } },1000);
+}
+function next(){
+  var s=slides[idx], st=stepsOf(s);
+  while(step<st.length&&st[step].classList.contains('live-only')&&!LIVE.on){ step++; }
+  if(step<st.length){
+    var e=st[step]; e.classList.add('on');
+    if(e.dataset.action==='deal') deal();
+    if(e.dataset.action==='reveal-q'){ var qn2=+s.dataset.q; LIVE.qrev[qn2]=true; LIVE.qopen=null; var qz2=s.querySelector('.qopts'); if(qz2) qz2.classList.add('rev'); stopTimer(); bell(); var rt=s.querySelector('.qopt.right'); if(rt) burstAt(rt,50,1.6); saveLive(); renderLive(); } if(e.hasAttribute('data-row')) e.parentNode.classList.add('done');
+    step++;
+    if(e.dataset.scene) applyScene(e.dataset.scene);
+    if(e.dataset.sfx==='reveal'){ tensionStop(true); revealSfx(); glitch(); flash('radial-gradient(circle at 50% 50%, rgba(200,230,255,.95), rgba(108,189,255,.5) 40%, rgba(14,11,9,0) 75%)',1);
+      if(!reduced){ stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); burst(window.innerWidth/2,window.innerHeight/2,180,1,3.2); } sendState(); }
+    else { if(cur.ai>0.6||e.classList.contains('a')) blip(); else puff(); burstAt(e,e.matches('.card,.way,.tool,.village,.col')?26:14,1); }
+    return;
+  }
+  var t=timerEl(s);
+  if(t&&!t.dataset.state){ startTimer(t); bell(); return; }
+  if(idx<slides.length-1) show(idx+1);
+}
+function prev(){
+  var s=slides[idx], st=stepsOf(s);
+  if(step>0){ step--; var e=st[step]; e.classList.remove('on'); if(e.hasAttribute('data-row')) e.parentNode.classList.remove('done');
+    if(e.dataset.scene){ var sc=s.dataset.scene; for(var i=0;i<step;i++){ if(st[i].dataset.scene) sc=st[i].dataset.scene; } applyScene(sc); }
+    if(e.dataset.action==='deal'){ LIVE.dealt=false; LIVE.deal={}; renderLive(); }
+    if(e.dataset.action==='reveal-q'){ var qn3=+s.dataset.q; LIVE.qrev[qn3]=false; LIVE.qopen=qn3; var qz3=s.querySelector('.qopts'); if(qz3) qz3.classList.remove('rev'); renderLive(); }
+    sendState(); return; }
+  if(idx>0) show(idx-1,true,true);
+}
+
+
+/* ---------- live session (Supabase realtime broadcast; GitHub Pages hosted) ---------- */
+var SB_URL='https://tcyskkvdebqrqpbzkgzn.supabase.co', SB_KEY='sb_publishable_UOiNXEGd-rVTGLmiGGtDjg__Av1HLsz';
+var BUCK=['Design','Computational','Systems','Critical','Creative','Entrepreneurial','Mindful'];
+var VILLAGES=['Forbid it','Let it burn','Keep it'];
+var TRAITS=['A godlike gift','Pushes past our limits','Frees us for higher work','Neutral power','Must be tended','Can\u2019t be undiscovered','Created a new role'];
+var LIVE={on:false,code:null,ch:null,players:{},resp:{},pairs:{},hearths:{},deal:{},dealt:false,speaker:'A',tick:0,qopen:null,qstart:0,qrev:{}};
+var QUIZ=[{p:'AI writes the lab report. The student submits it without reading it.',a:2,why:'The fire did all the work and nobody kept it. That\u2019s the burn zone.'},
+ {p:'AI formats the citations so the student has more time to strengthen the argument.',a:0,why:'It cooked the meal and freed time to think. A good assistant, in its place.'},
+ {p:'AI asks the student questions until they find the flaw in their own design.',a:1,why:'The student built the fire. The thinking stayed theirs. That\u2019s a guide.'}];
+var QOPTS=['AI as assistant','AI as guide','The burn zone'];
+var XP_ACTS=['inclusion','ember','stance1','vote','draw','wall','trait','buck','render','matchbook','stance2','commit','shuffle'];
+var STORE='sf-host-'+MODE;
+function saveLive(){ try{ localStorage.setItem(STORE,JSON.stringify({code:LIVE.code,resp:LIVE.resp,pairs:LIVE.pairs,hearths:LIVE.hearths,deal:LIVE.deal,dealt:LIVE.dealt,qrev:LIVE.qrev})); }catch(e){} }
+function loadLive(){ try{ var d=JSON.parse(localStorage.getItem(STORE)||'null'); if(d&&d.code){ LIVE.code=d.code; LIVE.resp=d.resp||{}; LIVE.pairs=d.pairs||{}; LIVE.qrev=d.qrev||{}; LIVE.hearths=d.hearths||{}; LIVE.deal=d.deal||{}; LIVE.dealt=!!d.dealt; } }catch(e){} }
+function newCode(){ var A='ABCDEFGHJKMNPQRSTUVWXYZ',c=''; for(var i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; }
+function outs(name){ return [].slice.call(document.querySelectorAll('[data-out="'+name+'"]')); }
+function setOut(name,txt){ outs(name).forEach(function(el){ el.textContent=txt; }); }
+function joinURL(){ var u=new URL('./',location.href); return u.href.replace(/index\.html$/,''); }
+function shortURL(){ return joinURL().replace(/^https?:\/\//,'').replace(/\/$/,''); }
+function curAct(){
+  var s=slides[idx], a=s.dataset.live||'watch';
+  if(a==='hush'){ var r=s.querySelector('[data-sfx="reveal"]'); if(r&&r.classList.contains('on')) a='reveal'; }
+  return a;
+}
+function sendState(){
+  if(!LIVE.on) return;
+  var s=slides[idx], eb=s.querySelector('.eyebrow,.badge,.num');
+  var st={act:curAct(),ai:+tgt.ai.toFixed(2),label:(curAct()==='watch'&&eb)?eb.textContent:'',slide:idx,mode:MODE};
+  if(st.act==='pairs'||st.act==='pvf') { st.pairs=LIVE.pairs; st.speaker=LIVE.speaker; }
+  if(st.act==='shuffle'){ st.dealt=LIVE.dealt; st.deal=LIVE.dealt?LIVE.deal:null; }
+  if(st.act==='hearths'||st.act==='trait') st.hearths=LIVE.hearths;
+  if(st.act==='story'){ var sv=storyVals(); st.story={embers:sv.embers,top:sv.top}; }
+  if(st.act==='quiz'){ var qn=+s.dataset.q; st.quiz={q:qn,p:QUIZ[qn].p,o:QOPTS,open:LIVE.qopen===qn,rev:!!LIVE.qrev[qn],a:LIVE.qrev[qn]?QUIZ[qn].a:null,why:LIVE.qrev[qn]?QUIZ[qn].why:''}; }
+  if(st.act==='report'||st.act==='board'||st.act==='close'){ st.quizA=QUIZ.map(function(q,i){ return LIVE.qrev[i]?q.a:null; }); }
+  st.xp=xpTable().map;
+  try{ LIVE.ch.send({type:'broadcast',event:'state',payload:st}); }catch(e){}
+}
+function respOf(act){ return LIVE.resp[act]||(LIVE.resp[act]={}); }
+function nameOf(pid){ return (LIVE.players[pid]&&LIVE.players[pid].name)||'Someone'; }
+function clean(t,n){ return String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,n); }
+var saveT=null;
+function onResp(m){
+  if(!m||!m.pid||!m.act) return;
+  var pid=clean(m.pid,40), act=clean(m.act,12);
+  if(act==='spark'){ var sp=respOf('spark'); sp[pid]=clean(m.v,40); }
+  else if(act==='buck'){ var arr=Array.isArray(m.v)?m.v.slice(0,7).map(function(x){return Math.max(0,Math.min(4,x|0));}):[]; var tot=arr.reduce(function(a,b){return a+b;},0); if(tot>4) return; respOf('buck')[pid]=arr; }
+  else if(act==='vote'){ var v=m.v|0; if(v<1||v>3) return; respOf('vote')[pid]=v; }
+  else if(act==='inclusion'||act==='render'){ respOf(act)[pid]=clean(m.v,24).toLowerCase(); }
+  else if(act==='ember'){ var em=respOf('ember'); if(!em[pid]){ em[pid]=1; emberName(nameOf(pid)); } else { emberName(nameOf(pid),true); } }
+  else if(act==='stance1'||act==='stance2'){ var sv2=Math.max(0,Math.min(100,m.v|0)); respOf(act)[pid]=sv2; }
+  else if(act==='draw'){ var u=String(m.v||''); if(u.length>90000||!/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)) return; var isN=!respOf('draw')[pid]; respOf('draw')[pid]=u; if(isN&&act===curAct()) puff(); }
+  else if(act==='quiz'){ var qq=m.v&&(m.v.q|0), qc=m.v&&(m.v.c|0); if(qq<0||qq>2||qc<0||qc>2||LIVE.qopen!==qq) return; var qr=respOf('quiz'+qq); if(qr[pid]) return; qr[pid]={c:qc,ms:Date.now()-LIVE.qstart}; tick(); }
+  else if(act==='trait'){ var tv=m.v|0; if(tv<1||tv>7) return; respOf('trait')[pid]=tv; }
+  else if(act==='matchbook'){ var isNw=!respOf('matchbook')[pid]; respOf('matchbook')[pid]=clean(m.v,90); if(isNw&&act===curAct()) puff(); }
+  else if(act==='wall'||act==='shuffle'||act==='commit'){ var isNew=!respOf(act)[pid]; respOf(act)[pid]=clean(m.v,act==='commit'?160:140); if(isNew&&act===curAct()){ puff(); } }
+  else return;
+  renderLive(); clearTimeout(saveT); saveT=setTimeout(saveLive,800);
+}
+function renderBars(el,labels,vals,fmtv){
+  var max=Math.max.apply(null,vals.concat([1]));
+  if(el.children.length!==labels.length){ el.innerHTML=''; labels.forEach(function(l){ var b=document.createElement('div'); b.className='bar'; b.innerHTML='<span class="lab"></span><span class="trk"><span class="fill"></span></span><span class="val"></span>'; b.querySelector('.lab').textContent=l; el.appendChild(b); }); }
+  [].forEach.call(el.children,function(b,i){ b.querySelector('.fill').style.width=(vals[i]/max*100)+'%'; b.querySelector('.val').textContent=fmtv(vals[i]); });
+}
+var tickerI=0;
+function xpTable(){
+  var ids={}; Object.keys(LIVE.players).forEach(function(k){ ids[k]=1; }); XP_ACTS.forEach(function(a){ Object.keys(respOf(a)).forEach(function(k){ ids[k]=1; }); });
+  var sp=respOf('spark'),recv={}; Object.keys(sp).forEach(function(k){ var c=sp[k]; if(c) recv[c]=(recv[c]||0)+1; });
+  var list=Object.keys(ids).map(function(pid){
+    var x=0; XP_ACTS.forEach(function(a){ var r=respOf(a)[pid]; if(r!=null&&r!=='') x+=100; });
+    if(sp[pid]) x+=50; x+=(recv[pid]||0)*100;
+    for(var q=0;q<QUIZ.length;q++){ var r=respOf('quiz'+q)[pid]; if(r&&LIVE.qrev[q]&&r.c===QUIZ[q].a) x+=500+Math.max(0,Math.round(500*(1-r.ms/20000))); }
+    return {pid:pid,xp:x}; });
+  list.sort(function(a,b){ return b.xp-a.xp; });
+  var map={},tot=0; list.forEach(function(e,i){ map[e.pid]=[e.xp,i+1,list.length]; tot+=e.xp; });
+  return {list:list,map:map,total:tot};
+}
+function renderCont(name,act,ghostAct){
+  outs(name).forEach(function(el){ var dots=el.querySelector('.dots'); dots.innerHTML='';
+    function avgOf(m){ var ks=Object.keys(m); if(!ks.length) return null; return ks.reduce(function(a,k){return a+m[k];},0)/ks.length; }
+    function put(m,cls){ Object.keys(m).forEach(function(k,i){ var d=document.createElement('i'); d.className='dot'+(cls?' '+cls:''); d.style.left=m[k]+'%'; d.style.top=(8+((k.charCodeAt(2)*7+i*13)%52))+'px'; dots.appendChild(d); }); }
+    if(ghostAct){ put(respOf(ghostAct),'ghost'); var ga=avgOf(respOf(ghostAct)); if(ga!=null){ var g=document.createElement('div'); g.className='avg ghost'; g.style.left=ga+'%'; g.innerHTML='<span>Start</span>'; dots.appendChild(g); } }
+    put(respOf(act),''); var a=avgOf(respOf(act)); if(a!=null){ var v=document.createElement('div'); v.className='avg'; v.style.left=a+'%'; v.innerHTML='<span>'+(ghostAct?'Now':'Room average')+'</span>'; dots.appendChild(v); } });
+}
+function renderBoard(){
+  var xt=xpTable(), n=Math.max(1,xt.list.length);
+  setOut('heat',xt.total.toLocaleString());
+  document.querySelectorAll('[data-heat]').forEach(function(i){ i.style.width=Math.min(100,xt.total/(n*2600)*100)+'%'; });
+  outs('top5').forEach(function(el){ el.innerHTML=''; xt.list.slice(0,5).forEach(function(e,i){ var d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span'),x=document.createElement('span'); b.textContent=i+1; t.textContent=nameOf(e.pid); x.className='x'; x.textContent=e.xp.toLocaleString(); d.appendChild(b); d.appendChild(t); d.appendChild(x); el.appendChild(d); }); });
+  outs('hearthboard').forEach(function(el){ el.innerHTML=''; var hs={}; Object.keys(LIVE.hearths).forEach(function(k){ var h=LIVE.hearths[k].h; hs[h]=(hs[h]||0)+((xt.map[k]||[0])[0]); });
+    var ks=Object.keys(hs).sort(function(a,b){ return hs[b]-hs[a]; });
+    if(!ks.length){ var p=document.createElement('p'); p.className='small'; p.textContent='Hearths form in the workshop version.'; el.appendChild(p); return; }
+    ks.slice(0,5).forEach(function(h,i){ var d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span'),x=document.createElement('span'); b.textContent=i+1; t.textContent='Hearth '+h; x.className='x'; x.textContent=hs[h].toLocaleString(); d.appendChild(b); d.appendChild(t); d.appendChild(x); el.appendChild(d); }); });
+}
+function renderQuiz(){
+  for(var q=0;q<QUIZ.length;q++){ var r=respOf('quiz'+q),c=[0,0,0]; Object.keys(r).forEach(function(k){ c[r[k].c]++; });
+    setOut('q'+q+'count',Object.keys(r).length); for(var k=0;k<3;k++) setOut('q'+q+'o'+k,c[k]); }
+}
+function roomReport(){
+  var xt=xpTable(), cols=['Name','Heat','Rank','Arrival word','Village','Stance before','Stance after','Trait','Assumption','Spend a buck','Mission word','Matchbook','Commitment','Quiz correct'];
+  var VN=['','Forbid it','Let it burn','Keep it'];
+  var rows=[cols].concat(xt.list.map(function(e){ var p=e.pid, qc=0; for(var q=0;q<3;q++){ var r=respOf('quiz'+q)[p]; if(r&&r.c===QUIZ[q].a) qc++; }
+    var bk=respOf('buck')[p]; return [nameOf(p),e.xp,xt.map[p][1],respOf('inclusion')[p]||'',VN[respOf('vote')[p]||0],respOf('stance1')[p]!=null?respOf('stance1')[p]:'',respOf('stance2')[p]!=null?respOf('stance2')[p]:'',respOf('trait')[p]?TRAITS[respOf('trait')[p]-1]:'',respOf('wall')[p]||'',bk?BUCK.map(function(b,i){return bk[i]?b+' '+bk[i]:'';}).filter(Boolean).join('; '):'',respOf('render')[p]||'',respOf('matchbook')[p]||'',respOf('commit')[p]||'',qc]; }));
+  var csv=rows.map(function(r){ return r.map(function(v){ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  try{ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='The-Second-Fire-room-'+LIVE.code+'.csv'; document.body.appendChild(a); a.click(); a.remove(); }catch(e){}
+}
+function cloudInto(name,map){ var cnt={}; Object.keys(map).forEach(function(k){ var w=map[k]; if(w) cnt[w]=(cnt[w]||0)+1; });
+  outs(name).forEach(function(el){ var words=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).slice(0,40); var mx=Math.max.apply(null,words.map(function(w){return cnt[w];}).concat([1]));
+    el.innerHTML=''; words.forEach(function(w){ var sp=document.createElement('span'); sp.textContent=w; sp.style.fontSize=(30+46*(cnt[w]/mx))+'px'; sp.style.color=cnt[w]===mx?'var(--gold)':'var(--bone)'; el.appendChild(sp); }); }); }
+function storyVals(){ var inc=respOf('inclusion'),cnt={},top='',best=0; Object.keys(inc).forEach(function(k){ var w=inc[k]; if(w){ cnt[w]=(cnt[w]||0)+1; if(cnt[w]>best){best=cnt[w];top=w;} } });
+  var vt=respOf('vote'),v=[0,0,0]; Object.keys(vt).forEach(function(k){ v[vt[k]-1]++; }); return {embers:Object.keys(respOf('ember')).length,top:top,v:v}; }
+var emberLayer=document.getElementById('emberlayer');
+function emberName(name,again){ if(!emberLayer) return; var sp=document.createElement('span'); sp.className='ename'; sp.textContent=name; sp.style.left=(8+Math.random()*80)+'%'; if(again) sp.style.fontSize='24px'; emberLayer.appendChild(sp); setTimeout(function(){ sp.remove(); },5200);
+  if(!reduced){ var r=sp.getBoundingClientRect(); burst(r.left+r.width/2,r.top,again?10:26,0,1.2); } if(!again) puff(); }
+function makeHearths(){
+  var ids=Object.keys(LIVE.players); if(ids.length<2) return;
+  var vt=respOf('vote'),groups=[[],[],[],[]];
+  ids.sort(function(){return Math.random()-0.5;}).forEach(function(id){ groups[vt[id]||0].push(id); });
+  var order=[],more=true; while(more){ more=false; groups.forEach(function(g){ if(g.length){ order.push(g.shift()); more=true; } }); }
+  var nH=Math.max(1,Math.round(order.length/4)), hs=[]; for(var i=0;i<nH;i++) hs.push([]);
+  order.forEach(function(id,i){ hs[i%nH].push(id); });
+  var out={}; hs.forEach(function(m,hi){ var names=m.map(nameOf); m.forEach(function(id,ti){ out[id]={h:hi+1,members:names,turn:ti+1}; }); });
+  LIVE.hearths=out; saveLive(); renderLive(); sendState(); bell();
+}
+function renderLive(){
+  if(!LIVE.on) return;
+  var n=Object.keys(LIVE.players).length; setOut('count',n);
+  // inclusion cloud
+  var inc=respOf('inclusion'),cnt={}; Object.keys(inc).forEach(function(k){ var w=inc[k]; if(w) cnt[w]=(cnt[w]||0)+1; });
+  cloudInto('cloud',inc);
+  // text rendering cloud
+  cloudInto('rendercloud',respOf('render'));
+  // embers
+  var lit=Object.keys(respOf('ember')).length; setOut('embers',lit);
+  if(curAct()==='ember'){ var ratio=Math.min(1,lit/Math.max(1,n)); tgt.int=0.25+0.95*ratio; A.crackle=0.25+0.9*ratio; if(A.ctx) ramp(A.fire.gain,0.1+0.3*ratio,1); }
+  // story callbacks
+  var sv=storyVals(); setOut('topword',sv.top||'curious'); setOut('v1',sv.v[0]); setOut('v2',sv.v[1]); setOut('v3',sv.v[2]);
+  // trait
+  var tr=respOf('trait'),tc=[0,0,0,0,0,0,0]; Object.keys(tr).forEach(function(k){ tc[tr[k]-1]++; });
+  outs('trait').forEach(function(el){ renderBars(el,TRAITS,tc,function(x){return x;}); });
+  // hearths
+  outs('hearths').forEach(function(el){ var hs={}; Object.keys(LIVE.hearths).forEach(function(k){ var h=LIVE.hearths[k]; hs[h.h]=h.members; });
+    var keys=Object.keys(hs).sort(function(a,b){return a-b;}); if(el.dataset.n===keys.join(',')) return; el.dataset.n=keys.join(','); el.innerHTML='';
+    keys.slice(0,16).forEach(function(h){ var d=document.createElement('div'),t=document.createElement('h3'),pp=document.createElement('p'); d.className='hearth'; t.textContent='Hearth '+h; pp.textContent=hs[h].join(' \u00b7 '); d.appendChild(t); d.appendChild(pp); el.appendChild(d); }); });
+  // matchbook
+  var mb=respOf('matchbook'),mk=Object.keys(mb); setOut('matchcount',mk.length);
+  outs('matchbook').forEach(function(el){ if(el.dataset.n==String(mk.length)) return; el.dataset.n=mk.length; el.innerHTML=''; mk.slice(-12).forEach(function(k,i){ var d=document.createElement('div'); d.className='note'; d.style.setProperty('--r',(((k.charCodeAt(1)+i)%7)-3)+'deg'); d.textContent=mb[k]; el.appendChild(d); }); });
+  // continuum, draw, quiz, board
+  setOut('s1count',Object.keys(respOf('stance1')).length); setOut('s2count',Object.keys(respOf('stance2')).length);
+  renderCont('cont1','stance1'); renderCont('cont2','stance2','stance1');
+  var dr=respOf('draw'),dk=Object.keys(dr); setOut('drawcount',dk.length);
+  outs('cave').forEach(function(el){ if(el.dataset.n==String(dk.length)) return; el.dataset.n=dk.length; el.innerHTML=''; dk.slice(-12).forEach(function(k){ var im=document.createElement('img'); im.alt='A participant\u2019s drawing'; im.src=dr[k]; el.appendChild(im); }); });
+  renderQuiz(); renderBoard();
+  // vote
+  var vt=respOf('vote'),vv=[0,0,0]; Object.keys(vt).forEach(function(k){ vv[vt[k]-1]++; });
+  outs('vote').forEach(function(el){ renderBars(el,VILLAGES.map(function(v,i){return (i+1)+' · '+v;}),vv,function(x){return x;}); });
+  // pairs
+  var pc={}; Object.keys(LIVE.pairs).forEach(function(k){ pc[LIVE.pairs[k].g]=1; }); setOut('paircount',Object.keys(pc).length);
+  setOut('speaker','Partner '+LIVE.speaker);
+  // wall
+  var wl=respOf('wall'),wk=Object.keys(wl); setOut('wallcount',wk.length);
+  outs('wall').forEach(function(el){ var show=wk.slice(-12); if(el.dataset.n==String(wk.length)) return; el.dataset.n=wk.length; el.innerHTML=''; show.forEach(function(k,i){ var d=document.createElement('div'); d.className='note'; d.style.setProperty('--r',(((k.charCodeAt(0)+i)%7)-3)+'deg'); d.textContent=wl[k]; el.appendChild(d); }); });
+  // buck
+  var bk=respOf('buck'),tot=[0,0,0,0,0,0,0],bn=0; Object.keys(bk).forEach(function(k){ var a=bk[k]; if(a&&a.length){ bn++; a.forEach(function(q,i){ tot[i]+=q; }); } });
+  setOut('buckcount',bn);
+  outs('buck').forEach(function(el){ el.classList.toggle('blue',true); renderBars(el,BUCK,tot,function(q){ return '$'+(q*0.25).toFixed(2); }); });
+  // shuffle
+  var sh=respOf('shuffle'),sk=Object.keys(sh); setOut('cardcount',sk.length); setOut('dealt',Object.keys(LIVE.deal).length);
+  var sp=respOf('spark'),score={}; Object.keys(sp).forEach(function(k){ var c=sp[k]; if(c) score[c]=(score[c]||0)+1; });
+  outs('topcards').forEach(function(el){ var top=Object.keys(score).filter(function(c){return sh[c];}).sort(function(a,b){return score[b]-score[a];}).slice(0,4); el.innerHTML=''; top.forEach(function(c){ var d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span'); b.textContent=score[c]+' ✦'; t.textContent=sh[c]; d.appendChild(b); d.appendChild(t); el.appendChild(d); }); });
+  // commit
+  var cm=respOf('commit'); setOut('commitcount',Object.keys(cm).length);
+}
+setInterval(function(){ if(!LIVE.on) return; var cm=respOf('commit'),ks=Object.keys(cm); if(!ks.length) return; tickerI=(tickerI+1)%ks.length; outs('ticker').forEach(function(el){ el.innerHTML=''; var sp=document.createElement('span'); sp.textContent='“'+cm[ks[tickerI]]+'”'; el.appendChild(sp); }); },4500);
+function makePairs(){
+  var ids=Object.keys(LIVE.players); if(ids.length<2) return;
+  var vt=respOf('vote'),groups=[[],[],[],[]];
+  ids.sort(function(){return Math.random()-0.5;}).forEach(function(id){ groups[vt[id]||0].push(id); });
+  var order=[],more=true; while(more){ more=false; groups.forEach(function(g){ if(g.length){ order.push(g.shift()); more=true; } }); }
+  var pairs={},g=0;
+  for(var i=0;i<order.length;i+=2){ var a=order[i],b=order[i+1];
+    if(!b){ var prev=pairs[order[i-1]]; if(prev){ pairs[a]={g:prev.g,role:'B',with:[order[i-2],order[i-1]].map(nameOf)}; pairs[order[i-2]].with.push(nameOf(a)); pairs[order[i-1]].with.push(nameOf(a)); } break; }
+    pairs[a]={g:g,role:'A',with:[nameOf(b)]}; pairs[b]={g:g,role:'B',with:[nameOf(a)]}; g++; }
+  LIVE.pairs=pairs; saveLive(); renderLive(); sendState(); bell();
+}
+function deal(){
+  var sh=respOf('shuffle'),ids=Object.keys(sh).sort(function(){return Math.random()-0.5;}); var d={};
+  if(ids.length>1) ids.forEach(function(id,i){ var from=ids[(i+1)%ids.length]; d[id]={id:from,text:sh[from]}; });
+  LIVE.deal=d; LIVE.dealt=true; saveLive(); renderLive(); sendState(); riser();
+}
+function liveOnSlide(){
+  if(!LIVE.on) return;
+  var a=slides[idx].dataset.live;
+  if(a==='pairs'&&!Object.keys(LIVE.pairs).length) makePairs();
+  if(a==='pvf'){ LIVE.speaker='A'; if(!Object.keys(LIVE.pairs).length) makePairs(); }
+  if(a==='hearths'&&!Object.keys(LIVE.hearths).length) makeHearths();
+  if(a==='quiz'){ var qn=+slides[idx].dataset.q; if(!LIVE.qrev[qn]){ LIVE.qopen=qn; LIVE.qstart=Date.now(); } } else LIVE.qopen=null;
+  renderLive(); sendState();
+}
+function liveInit(){
+  loadLive(); if(!LIVE.code){ LIVE.code=newCode(); saveLive(); }
+  setOut('code',LIVE.code); setOut('url',shortURL());
+  outs('qr').forEach(function(el){ if(window.QRCode){ el.innerHTML=''; try{ var sz=+(el.dataset.size||260); new QRCode(el,{text:joinURL()+'?c='+LIVE.code,width:sz,height:sz,colorDark:'#0E0B09',colorLight:'#F3EADF',correctLevel:QRCode.CorrectLevel.M}); }catch(e){} } });
+  if(!/^https?:/.test(location.protocol)||!window.supabase||!window.supabase.createClient) return;
+  var sb; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:30}}}); }catch(e){ return; }
+  var ch=sb.channel('secondfire-'+LIVE.code,{config:{broadcast:{self:false},presence:{key:'host'}}});
+  LIVE.ch=ch;
+  ch.on('broadcast',{event:'resp'},function(m){ onResp(m.payload); });
+  ch.on('broadcast',{event:'hello'},function(){ sendState(); });
+  ch.on('presence',{event:'sync'},function(){
+    var st=ch.presenceState(),pl={};
+    Object.keys(st).forEach(function(k){ if(k==='host') return; var meta=st[k]&&st[k][0]; if(meta) pl[k]={name:clean(meta.name,20)||'Someone'}; });
+    var before=Object.keys(LIVE.players).length; LIVE.players=pl; var after=Object.keys(pl).length;
+    if(after>before&&slides[idx].dataset.live==='inclusion'){ tick(); var c=document.querySelector('.slide.active [data-out="count"]'); if(c) burstAt(c,16,1); }
+    renderLive(); sendState();
+  });
+  ch.subscribe(function(status){ if(status==='SUBSCRIBED'){ LIVE.on=true; document.body.classList.add('live'); try{ ch.track({role:'host'}); }catch(e){} renderLive(); sendState(); } });
+  setInterval(sendState,4000);
+}
+var QR_CTA={vote:'Scan to vote',pairs:'Scan for your partner',pvf:'Scan to join your pair',wall:'Scan to post',buck:'Scan to spend',shuffle:'Scan to add a card',commit:'Scan to light your spark'};
+var qrLast=null;
+slides.forEach(function(sl){ if(QR_CTA[sl.dataset.live]) sl.classList.add('has-qr'); });
+function qrPanel(){
+  var a=slides[idx].dataset.live, pn=document.getElementById('qrpanel'); if(!pn) return;
+  var cta=QR_CTA[a];
+  if(!cta){ pn.classList.remove('show'); qrLast=null; return; }
+  document.getElementById('qrcta').textContent=cta;
+  pn.classList.add('show');
+  if(qrLast!==a){ pn.classList.remove('pop'); void pn.offsetWidth; pn.classList.add('pop'); qrLast=a; }
+}
+function liveReset(){ try{ localStorage.removeItem(STORE); }catch(e){} location.reload(); }
+
+/* ---------- input ---------- */
+var started=false;
+function begin(withSound){
+  if(started) return; started=true;
+  setSound(withSound); if(withSound){ audioInit(); introPlay(); }
+  document.getElementById('start').classList.add('gone');
+  var cs=slides[idx]; cs.classList.remove('active'); void cs.offsetWidth; cs.classList.add('active');
+  setTimeout(function(){ transSfx(cs.dataset.trans); if(!reduced){ var nm=cs.querySelector('.title,.name'); if(nm) burstAt(nm,70,1.8); flash('rgba(246,150,60,.3)',0.5); } },250);
+  try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); }catch(e){}
+}
+document.getElementById('goSound').addEventListener('click',function(e){e.stopPropagation();begin(true);});
+document.getElementById('goQuiet').addEventListener('click',function(e){e.stopPropagation();begin(false);});
+function toggleFull(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); }catch(e){} }
+function toggleNotes(){ document.getElementById('notes').classList.toggle('on'); }
+function toggleSound(){ if(!A.ctx&&!A.on){ setSound(true); audioInit(); return; } if(!A.ctx){ audioInit(); } setSound(!A.on); if(introEl&&!A.on) introEl.pause(); }
+document.addEventListener('keydown',function(e){
+  if(!started){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); begin(true);} return; }
+  var k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();prev();}
+  else if(k==='n'||k==='N') toggleNotes();
+  else if(k==='s'||k==='S') toggleSound();
+  else if(k==='f'||k==='F') toggleFull();
+  else if(k==='b'||k==='B'||k==='.') document.getElementById('blackout').classList.toggle('on');
+  else if(k==='R'&&e.shiftKey){ liveReset(); }
+  else if(k==='G'&&e.shiftKey){ makeHearths(); }
+  else if(k==='D'&&e.shiftKey){ roomReport(); }
+  else if(k==='m'||k==='M'){ if(introEl&&!introEl.paused) introFade(4); else introPlay(); }
+  else if(k==='Home') show(0); else if(k==='End') show(slides.length-1,true,true);
+});
+stage.addEventListener('click',function(){ if(started) next(); });
+document.getElementById('bNext').addEventListener('click',next);
+document.getElementById('bPrev').addEventListener('click',prev);
+document.getElementById('bSound').addEventListener('click',toggleSound);
+document.getElementById('bNotes').addEventListener('click',toggleNotes);
+document.getElementById('bFull').addEventListener('click',toggleFull);
+var ctl=document.getElementById('controls'),hideT=null;
+document.addEventListener('mousemove',function(){ ctl.classList.add('show'); clearTimeout(hideT); hideT=setTimeout(function(){ctl.classList.remove('show');},2500); });
+
+var h=(location.hash||'').match(/^#slide-(\d+)$/);
+var startAt=h?(+h[1]-1):0;
+slides[0].classList.add('active');
+show(startAt,startAt>0,true);
+liveInit();
+})();
+</script>
+</body>
+</html>
