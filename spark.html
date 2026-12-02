@@ -189,10 +189,14 @@ body.live .offline-only{display:none!important}
 .topcards b{font:500 34px/1 var(--display);color:var(--gold);min-width:70px}
 .ticker{margin-top:30px;min-height:90px;font:italic 500 44px/1.25 var(--display);color:var(--gold);max-width:1250px;text-align:center}
 .ticker span{animation:wordIn .9s both}
-#livechip{position:absolute;right:128px;top:48px;z-index:3;display:none;align-items:center;gap:14px;font:500 15px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--smoke);pointer-events:none}
+#livechip{position:absolute;right:128px;top:22px;z-index:3;display:none;align-items:center;gap:14px;font:500 13px/1.25 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--smoke);pointer-events:none;opacity:.78;transition:opacity .8s}
+#livechip .cq{background:#D9CEC0;padding:5px;border-radius:3px;box-shadow:0 0 0 1px rgba(243,234,223,.08),0 6px 24px rgba(0,0,0,.45)}
+#livechip .cq img,#livechip .cq canvas{display:block;width:74px!important;height:74px!important}
+#livechip .ct{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+body.lobby #livechip{opacity:0}
 body.live #livechip{display:flex}
-#livechip b{color:var(--gold);letter-spacing:.2em;font-size:20px}
-#livechip i{display:block;width:8px;height:8px;border-radius:50%;background:#5BD08A;box-shadow:0 0 10px #5BD08A}
+#livechip b{color:var(--gold);letter-spacing:.2em;font-size:18px}
+#livechip i{display:inline-block;margin-right:7px;width:7px;height:7px;border-radius:50%;background:#5BD08A;box-shadow:0 0 10px #5BD08A}
 
 /* activity QR panel */
 .qrpanel{position:absolute;right:128px;top:50%;width:236px;margin-top:-190px;display:none;flex-direction:column;align-items:center;gap:12px;z-index:3;text-align:center;pointer-events:none}
@@ -346,7 +350,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 <main id="stage" aria-live="polite">
   <div class="crest"><img src="asb-crest.png" alt="American School of Bangkok Green Valley crest"><span>American School of Bangkok · Green Valley</span></div>
-  <div id="livechip"><i></i><span data-out="url"></span><b data-out="code"></b><span><span data-out="count">0</span> here</span></div>
+  <div id="livechip"><div class="ct"><span>Scan to join</span><b data-out="code"></b><span><i></i><span data-out="count">0</span> here</span></div><div class="cq" data-out="qr" data-size="148"></div></div>
 
   <!-- 1 COVER -->
   <section class="slide" data-scene="embers">
@@ -1277,6 +1281,7 @@ function show(n,revealAll,quiet){
   try{ history.replaceState(null,'','#slide-'+(idx+1)); }catch(e){}
   if(typeof liveOnSlide==='function') liveOnSlide();
   if(idx>=2) introFade(5);
+  document.body.classList.toggle('lobby',s.dataset.live==='inclusion');
   qrPanel();
 }
 function startTimer(t){
@@ -1514,7 +1519,7 @@ function liveOnSlide(){
 function liveInit(){
   loadLive(); if(!LIVE.code){ LIVE.code=newCode(); saveLive(); }
   setOut('code',LIVE.code); setOut('url',shortURL());
-  outs('qr').forEach(function(el){ if(window.QRCode){ el.innerHTML=''; try{ var sz=+(el.dataset.size||260); new QRCode(el,{text:joinURL()+'?c='+LIVE.code,width:sz,height:sz,colorDark:'#0E0B09',colorLight:'#F3EADF',correctLevel:QRCode.CorrectLevel.M}); }catch(e){} } });
+  outs('qr').forEach(function(el){ if(window.QRCode){ el.innerHTML=''; try{ var sz=+(el.dataset.size||260), cq=el.classList.contains('cq'); new QRCode(el,{text:joinURL()+'?c='+LIVE.code,width:sz,height:sz,colorDark:cq?'#1B1512':'#0E0B09',colorLight:cq?'#D9CEC0':'#F3EADF',correctLevel:QRCode.CorrectLevel.M}); }catch(e){} } });
   if(!/^https?:/.test(location.protocol)||!window.supabase||!window.supabase.createClient) return;
   var sb; try{ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:30}}}); }catch(e){ return; }
   var ch=sb.channel('secondfire-'+LIVE.code,{config:{broadcast:{self:false},presence:{key:'host'}}});
